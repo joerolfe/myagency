@@ -7,7 +7,6 @@ import PricingSection from "@/components/home/PricingSection";
 import StatsSection from "@/components/home/StatsSection";
 import WorkSection from "@/components/home/WorkSection";
 import ProcessSection from "@/components/home/ProcessSection";
-import TestimonialsSection from "@/components/home/TestimonialsSection";
 import HomeFooter from "@/components/home/HomeFooter";
 
 export default function Home() {
@@ -16,13 +15,12 @@ export default function Home() {
       <PageLoader />
       <HomeNav />
       <Hero />
-      <MarqueeTicker />
       <StatementSection />
+      <MarqueeTicker />
       <WorkSection />
       <PricingSection />
       <StatsSection />
       <ProcessSection />
-      <TestimonialsSection />
       <HomeFooter />
     </main>
   );

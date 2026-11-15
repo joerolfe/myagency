@@ -302,11 +302,11 @@ export default function Portfolio() {
       >
         <motion.p variants={blurUp} className="text-xs font-bold tracking-widest uppercase text-gold mb-4">Demo Sites</motion.p>
         <motion.h2 variants={blurUp} className="font-display text-3xl md:text-4xl font-bold text-ink">
-          Looking for 3 founding clients
+          Example sites, built to show the standard
         </motion.h2>
         <motion.p variants={blurUp} className="text-[#666] mt-4 text-base max-w-xl mx-auto">
           These are example sites built to show you the quality of work. While I&apos;m still building my portfolio, I&apos;m taking on
-          3 new clients at a reduced rate — in exchange for an honest review once your site is live.
+          new clients at a reduced rate — in exchange for an honest review once your site is live.
         </motion.p>
       </motion.div>
 

@@ -10,7 +10,7 @@ const stats = [
   { prefix: "£", value: 0, suffix: "", label: "Upfront cost" },
   { value: 48, suffix: "hr", label: "Demo turnaround" },
   { value: 100, suffix: "%", label: "Free demo, no commitment" },
-  { value: 3, suffix: "", label: "Founding spots left" },
+  { value: 2, suffix: "wk", label: "Typical time to go live" },
 ];
 
 export default function StatsSection() {

@@ -187,18 +187,32 @@ export default function HomeFooter() {
     const btn = btnRef.current;
     if (!heading || !btn) return;
 
-    // Scroll-driven gold reveal — dark overlay fades out as user reaches page bottom
-    if (gradient && footer) {
+    // Scroll-driven gold reveal — the gold rises from the bottom edge behind a soft feathered
+    // edge (see the overlay's gradient), rather than the whole footer cross-fading at once.
+    const lite = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    if (gradient && footer && lite) {
+      // Phones: a simple opacity fade, which the browser can do without repainting.
+      gradient.style.setProperty("--reveal", "0");
       gsap.to(gradient, {
         opacity: 0,
         ease: "none",
-        scrollTrigger: {
-          trigger: footer,
-          start: "top bottom",
-          end: "bottom bottom",
-          scrub: true,
-        },
+        scrollTrigger: { trigger: footer, start: "top 85%", end: "bottom bottom", scrub: true },
       });
+    } else if (gradient && footer) {
+      gsap.fromTo(
+        gradient,
+        { "--reveal": 0 },
+        {
+          "--reveal": 1,
+          ease: "sine.inOut",
+          scrollTrigger: {
+            trigger: footer,
+            start: "top 85%",
+            end: "bottom bottom",
+            scrub: 0.9, // eases toward the scroll position instead of snapping to it
+          },
+        }
+      );
     }
 
     const ctx = gsap.context(() => {
@@ -246,17 +260,22 @@ export default function HomeFooter() {
   return (
     <footer ref={footerRef} style={{ background: "#c9a84c", position: "relative" }}>
 
-      {/* Dark overlay — solid, fades out on scroll so ALL sides reveal gold together */}
+      {/* Dark overlay — a tall, soft gradient edge that lifts away upward as --reveal goes 0 → 1,
+          so the gold glows in from the bottom of the page */}
       <div
         ref={gradientRef}
         className="absolute inset-0 pointer-events-none"
-        style={{ background: "#0a0a0a" }}
+        style={{
+          ["--reveal" as string]: 0,
+          background:
+            "linear-gradient(to top, rgba(10,10,10,0) calc(var(--reveal) * 190% - 90%), rgba(10,10,10,0.3) calc(var(--reveal) * 190% - 55%), rgba(10,10,10,0.72) calc(var(--reveal) * 190% - 25%), #0a0a0a calc(var(--reveal) * 190%))",
+        }}
       />
 
       {/* Card with notch clipped directly into the shape */}
       <div className="relative px-4 md:px-6 pt-4" style={{ zIndex: 1 }}>
         <CardWithNotch>
-        <div className="relative flex flex-col px-6 md:px-12 pt-64 md:pt-56 pb-6 overflow-hidden">
+        <div className="relative flex flex-col px-6 md:px-12 pt-24 md:pt-56 pb-6 overflow-hidden">
         {/* Topographic gold pattern */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -299,14 +318,14 @@ export default function HomeFooter() {
             <div className="flex flex-col gap-1">
               <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>Pages</p>
               {pages.map((p) => (
-                <FlipLink key={p.label} label={p.label} href={p.href} className="font-black leading-tight"
+                <FlipLink key={p.label} label={p.label} href={p.href} className="font-black leading-[2]"
                   style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "15px", letterSpacing: "-0.03em", color: "white" }} />
               ))}
             </div>
             <div className="flex flex-col gap-1 items-end">
               <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>Follow On</p>
               {socials.map((s) => (
-                <FlipLink key={s.label} label={s.label} href={s.href} external={s.href.startsWith("http")} className="font-black leading-tight"
+                <FlipLink key={s.label} label={s.label} href={s.href} external={s.href.startsWith("http")} className="font-black leading-[2]"
                   style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "15px", letterSpacing: "-0.03em", color: "white" }} />
               ))}
               <div className="mt-3">
@@ -369,11 +388,11 @@ export default function HomeFooter() {
       </div>
 
       {/* Bottom bar — on the gold strip */}
-      <div className="relative flex items-center justify-between px-6 md:px-8 py-2" style={{ zIndex: 1 }}>
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 md:px-8 py-3 sm:py-2" style={{ zIndex: 1 }}>
         <p className="text-[11px] font-semibold tracking-wide" style={{ color: "rgba(0,0,0,0.45)" }}>
           &copy; {new Date().getFullYear()} Rolfe Brand Scaling · All rights reserved
         </p>
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 whitespace-nowrap">
           <Link
             href="/privacy"
             className="text-[11px] font-black tracking-[0.2em] uppercase hover:opacity-60 transition-opacity"

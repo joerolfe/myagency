@@ -57,3 +57,44 @@ body {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
+::selection {
+  background: #c9a84c;
+  color: #0a0a0a;
+}
+
+/* ── Page transitions ─────────────────────────────────────────────── */
+
+/* Full page loads cross-fade into each other (browsers without support just navigate normally). */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Curtain that lifts off each page as it arrives — rendered by app/template.tsx. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: #0a0a0a;
+  border-bottom: 1px solid #c9a84c;
+  transform: translateY(-101%);
+  animation: curtainLift 1s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes curtainLift {
+  0%, 15% { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain { display: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}

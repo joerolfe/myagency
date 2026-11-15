@@ -7,8 +7,8 @@ import Link from "next/link";
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const blurUp: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease } },
+  hidden: { opacity: 0, y: 28 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.75, ease } },
 };
 
 const cardStagger: Variants = {
@@ -272,22 +272,27 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
       </div>
 
       {/* Dots */}
-      <div className="flex items-center justify-center gap-2 mt-4">
-        {items.map((_, i) => (
+      <div className="flex items-center justify-center mt-1">
+        {items.map((item, i) => (
           <button
             key={i}
+            aria-label={`Show ${item.name}`}
             onClick={() => {
               const el = ref.current;
               if (!el) return;
               const card = el.children[i] as HTMLElement;
               el.scrollTo({ left: card.offsetLeft - (el.offsetWidth - card.offsetWidth) / 2, behavior: "smooth" });
             }}
-            className="h-1.5 rounded-full transition-all duration-300"
-            style={{
-              width: active === i ? 24 : 6,
-              background: active === i ? "#c9a84c" : "rgba(255,255,255,0.2)",
-            }}
-          />
+            className="px-1 py-3.5"
+          >
+            <span
+              className="block h-1.5 rounded-full transition-all duration-300"
+              style={{
+                width: active === i ? 24 : 6,
+                background: active === i ? "#c9a84c" : "rgba(255,255,255,0.2)",
+              }}
+            />
+          </button>
         ))}
       </div>
     </div>

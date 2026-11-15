@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import Script from "next/script";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import RotatePrompt from "@/components/RotatePrompt";
@@ -88,7 +89,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${inter.variable} ${GeistSans.variable}`}>
       <head>
         <script
           type="application/ld+json"

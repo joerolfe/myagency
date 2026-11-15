@@ -1,146 +1,113 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
+import { useRef } from "react";
+import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from "motion/react";
+import Reveal from "@/components/Reveal";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+const STATEMENT: { text: string; gold?: boolean }[] = [
+  { text: "We" },
+  { text: "don’t" },
+  { text: "build" },
+  { text: "average" },
+  { text: "websites." },
+  { text: "We" },
+  { text: "build" },
+  { text: "digital", gold: true },
+  { text: "assets", gold: true },
+  { text: "that" },
+  { text: "convert." },
+];
+
+/** One word of the statement — lights up as the scroll passes its slice of the range. */
+function Word({
+  children,
+  progress,
+  range,
+  gold,
+}: {
+  children: string;
+  progress: MotionValue<number>;
+  range: [number, number];
+  gold?: boolean;
+}) {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  return (
+    <motion.span
+      className="inline-block"
+      style={{ opacity, marginRight: "0.24em", color: gold ? "#c9a84c" : undefined }}
+    >
+      {children}
+    </motion.span>
+  );
+}
 
 export default function StatementSection() {
-  const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const lineRef = useRef<SVGLineElement>(null);
-  const subRef = useRef<HTMLParagraphElement>(null);
-  const ctasRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const heading = headingRef.current;
-    const line = lineRef.current;
-    const sub = subRef.current;
-    const ctas = ctasRef.current;
-    if (!section || !heading || !line || !sub || !ctas) return;
+  // The statement fills in word by word as it travels up the viewport.
+  const { scrollYProgress } = useScroll({
+    target: headingRef,
+    offset: ["start 0.9", "end 0.45"],
+  });
 
-    const ctx = gsap.context(() => {
-      const split = new SplitText(heading, { type: "lines", linesClass: "split-line-wrap" });
-      document.querySelectorAll(".split-line-wrap").forEach((l) => {
-        (l as HTMLElement).style.overflow = "hidden";
-      });
-
-      gsap.from(split.lines, {
-        y: "100%",
-        opacity: 0,
-        stagger: 0.15,
-        duration: 1.0,
-        ease: "power4.out",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 75%",
-        },
-      });
-
-      // Gold underline draw — line spans 0→300 in viewBox so length is always 300
-      gsap.set(line, { strokeDasharray: 300, strokeDashoffset: 300 });
-      gsap.to(line, {
-        strokeDashoffset: 0,
-        duration: 1.2,
-        ease: "power3.inOut",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 65%",
-        },
-      });
-
-      gsap.from(sub, {
-        opacity: 0,
-        y: 20,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 60%",
-        },
-      });
-
-      gsap.from(ctas, {
-        opacity: 0,
-        y: 20,
-        duration: 0.8,
-        ease: "power3.out",
-        delay: 0.1,
-        scrollTrigger: {
-          trigger: section,
-          start: "top 60%",
-        },
-      });
-
-      return () => split.revert();
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+  const scrollTo = (hash: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <section
-      ref={sectionRef}
-      className="pt-28 md:pt-40 pb-10 md:pb-14 px-6 text-center"
-      style={{ background: "#0a0a0a" }}
-    >
-      <div className="max-w-7xl mx-auto">
+    <section className="pt-28 md:pt-44 pb-14 md:pb-20 px-6 text-center" style={{ background: "#0a0a0a" }}>
+      <div className="max-w-5xl mx-auto">
         <h2
           ref={headingRef}
-          className="font-black text-white leading-tight mb-4 whitespace-normal md:whitespace-nowrap"
+          className="font-semibold text-white"
           style={{
             fontFamily: "var(--font-geist-sans), sans-serif",
-            fontSize: "clamp(18px, 2.1vw, 29px)",
-            letterSpacing: "-0.03em",
+            fontSize: "clamp(30px, 5.2vw, 76px)",
+            letterSpacing: "-0.045em",
+            lineHeight: 1.04,
+            textWrap: "balance",
           }}
         >
-          We don&apos;t build average websites. We build{" "}
-          <span className="relative inline-block">
-            digital assets
-            <svg
-              className="absolute left-0 -bottom-2 w-full"
-              height="6"
-              viewBox="0 0 300 6"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <line
-                ref={lineRef}
-                x1="0"
-                y1="3"
-                x2="300"
-                y2="3"
-                stroke="#c9a84c"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          {" "}that convert.
+          {STATEMENT.map((w, i) => {
+            if (reduceMotion) {
+              return (
+                <span key={i} className="inline-block" style={{ marginRight: "0.24em", color: w.gold ? "#c9a84c" : undefined }}>
+                  {w.text}
+                </span>
+              );
+            }
+            const start = i / STATEMENT.length;
+            const end = Math.min(1, start + 2.5 / STATEMENT.length);
+            return (
+              <Word key={i} progress={scrollYProgress} range={[start, end]} gold={w.gold}>
+                {w.text}
+              </Word>
+            );
+          })}
         </h2>
 
-        <p
-          ref={subRef}
-          className="mt-4 leading-relaxed whitespace-normal md:whitespace-nowrap"
-          style={{ color: "#a0a0a0", fontSize: "clamp(13px, 1.05vw, 16px)" }}
-        >
-          Every site we build is engineered to attract leads, build trust, and
-          turn visitors into paying customers — for local businesses ready to grow.
-        </p>
+        <Reveal delay={0.05}>
+          <p
+            className="mt-8 md:mt-10 mx-auto max-w-2xl leading-relaxed"
+            style={{ color: "rgba(255,255,255,0.5)", fontSize: "clamp(14px, 1.2vw, 17px)" }}
+          >
+            Every site we build is engineered to attract leads, build trust, and
+            turn visitors into paying customers — for local businesses ready to grow.
+          </p>
+        </Reveal>
 
-        <div ref={ctasRef} className="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <Reveal delay={0.15} className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <a
             href="#work"
-            onClick={(e) => { e.preventDefault(); document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" }); }}
-            className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full font-bold text-sm transition-transform duration-200 hover:scale-[1.03]"
+            onClick={scrollTo("#work")}
+            className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full font-semibold text-sm transition-transform duration-300 hover:scale-[1.03]"
             style={{ background: "#c9a84c", color: "#0a0a0a" }}
           >
             See All Projects
             <span
-              className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-transform duration-200 group-hover:rotate-45"
+              className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-transform duration-300 group-hover:rotate-45"
               style={{ background: "#0a0a0a" }}
             >
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
@@ -151,13 +118,13 @@ export default function StatementSection() {
 
           <a
             href="#pricing"
-            onClick={(e) => { e.preventDefault(); document.querySelector("#pricing")?.scrollIntoView({ behavior: "smooth" }); }}
-            className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full font-bold text-sm border transition-transform duration-200 hover:scale-[1.03]"
+            onClick={scrollTo("#pricing")}
+            className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full font-semibold text-sm border transition-transform duration-300 hover:scale-[1.03]"
             style={{ borderColor: "rgba(255,255,255,0.25)", color: "white" }}
           >
             Our Services
             <span
-              className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 border transition-transform duration-200 group-hover:rotate-45"
+              className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 border transition-transform duration-300 group-hover:rotate-45"
               style={{ borderColor: "rgba(255,255,255,0.25)" }}
             >
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
@@ -165,7 +132,7 @@ export default function StatementSection() {
               </svg>
             </span>
           </a>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

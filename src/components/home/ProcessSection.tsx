@@ -1,19 +1,23 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
-import gsap from "gsap";
+import {
+  motion,
+  AnimatePresence,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type Variants,
+} from "framer-motion";
+import useIsMobile from "@/lib/useIsMobile";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const blurUp: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease } },
-};
-
-const cardIn: Variants = {
-  hidden: { opacity: 0, y: 32 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } },
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
 };
 
 const steps = [
@@ -96,203 +100,279 @@ const steps = [
 
 type Step = typeof steps[number];
 
-function ProcessCard({ step, isActive, onClick }: { step: Step; index: number; isActive: boolean; onClick: () => void }) {
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** One step on the timeline: reveals as it arrives, and reports when it crosses the middle of the screen. */
+function StepRow({
+  step,
+  index,
+  isCurrent,
+  isReached,
+  onCurrent,
+  onOpen,
+}: {
+  step: Step;
+  index: number;
+  isCurrent: boolean;
+  isReached: boolean;
+  onCurrent: (i: number) => void;
+  onOpen: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0, on: false });
-  const [imgShift, setImgShift] = useState({ x: 0, y: 0 });
+  const prefersReduced = useReducedMotion();
+  const lite = useIsMobile();
+  const reduceMotion = prefersReduced || lite;
 
-  function onMove(e: React.MouseEvent<HTMLDivElement>) {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const nx = (e.clientX - r.left - r.width / 2) / r.width;
-    const ny = (e.clientY - r.top - r.height / 2) / r.height;
-    setTilt({ x: ny * -6, y: nx * 6, on: true });
-    setImgShift({ x: nx * 12, y: ny * 12 });
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      variants={cardIn}
-      className="group relative flex-shrink-0 w-[240px] md:w-auto overflow-hidden cursor-pointer"
-      style={{
-        height: "340px",
-        background: "#0a0a0a",
-        transform: tilt.on ? `perspective(800px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` : undefined,
-        transition: tilt.on ? "transform 0.08s ease" : "transform 0.55s cubic-bezier(0.23,1,0.32,1)",
-        border: isActive ? "1px solid rgba(201,168,76,0.6)" : "1px solid rgba(255,255,255,0.06)",
-        boxShadow: isActive ? "0 0 30px rgba(201,168,76,0.15)" : "none",
-      }}
-      onMouseMove={onMove}
-      onMouseLeave={() => { setTilt({ x: 0, y: 0, on: false }); setImgShift({ x: 0, y: 0 }); }}
-      onClick={onClick}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={step.img}
-        alt={step.title}
-        className="absolute inset-0 w-full h-full object-cover"
-        style={{
-          transform: `scale(1.18) translate(${imgShift.x}px, ${imgShift.y}px)`,
-          transition: tilt.on ? "transform 0.1s ease" : "transform 0.6s cubic-bezier(0.23,1,0.32,1)",
-        }}
-      />
-
-      {/* Shine */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.07) 0%, transparent 60%)",
-          opacity: tilt.on ? 1 : 0,
-          transition: tilt.on ? "none" : "opacity 0.4s",
-        }}
-      />
-
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.18) 100%)" }} />
-
-      {/* Top row */}
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-        <span className="text-[11px] font-bold tracking-widest text-white/50">{step.n} / 05</span>
-        <div
-          className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200"
-          style={{ background: tilt.on ? "#c9a84c" : "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)" }}
-        >
-          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
-            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </div>
-
-      {/* Bottom */}
-      <div className="absolute bottom-0 left-0 right-0 p-5">
-        <span
-          className="inline-block text-[9px] font-bold tracking-widest uppercase mb-2 px-2 py-0.5"
-          style={{ background: "rgba(201,168,76,0.2)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.3)" }}
-        >
-          {step.tag}
-        </span>
-        <h3 className="text-white font-bold text-[17px] leading-tight mb-1.5">{step.title}</h3>
-        <p className="text-white/55 text-[12px] leading-relaxed">{step.description}</p>
-      </div>
-    </motion.div>
-  );
-}
-
-function MobileCarousel({ active, setActive }: { active: number | null; setActive: (i: number | null) => void }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-
+  // "Current" = the step sitting across the vertical centre of the viewport.
+  const atCentre = useInView(ref, { margin: "-50% 0px -50% 0px" });
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+    if (atCentre) onCurrent(index);
+  }, [atCentre, index, onCurrent]);
 
-    const clone = track.cloneNode(true) as HTMLDivElement;
-    // Clone doesn't need click handlers to work — clicks on original track handle interaction
-    track.parentElement?.appendChild(clone);
+  // The photo drifts inside its frame as the step travels through the viewport.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["0%", "0%"] : ["-8%", "8%"]);
 
-    const tween = gsap.to([track, clone], {
-      xPercent: -100,
-      repeat: -1,
-      duration: 30,
-      ease: "none",
-      modifiers: { xPercent: gsap.utils.unitize((v: number) => v % -100) },
-    });
-
-    // Pause on touch
-    const pause = () => tween.pause();
-    const resume = () => tween.resume();
-    track.parentElement?.addEventListener("touchstart", pause, { passive: true });
-    track.parentElement?.addEventListener("touchend", resume, { passive: true });
-
-    return () => {
-      tween.kill();
-      clone.remove();
-      track.parentElement?.removeEventListener("touchstart", pause);
-      track.parentElement?.removeEventListener("touchend", resume);
-    };
-  }, []);
+  const viewport = { once: true, margin: "-15% 0px -15% 0px" } as const;
 
   return (
-    <div className="md:hidden overflow-hidden pb-4">
-      <div className="flex">
-        <div ref={trackRef} className="flex gap-4 flex-shrink-0 pl-6">
-          {steps.map((step, i) => (
-            <ProcessCard
-              key={step.n}
-              step={step}
-              index={i}
-              isActive={active === i}
-              onClick={() => setActive(active === i ? null : i)}
-            />
-          ))}
-          <div className="w-2 flex-shrink-0" />
-        </div>
-      </div>
+    <div ref={ref} data-step={index} className="relative pl-9 md:pl-16 pb-16 md:pb-28 last:pb-2">
+      {/* Timeline dot */}
+      <span
+        className="absolute left-0 top-[5px] block w-[9px] h-[9px] rounded-full transition-all duration-500"
+        style={{
+          background: isReached ? "#c9a84c" : "#0a0a0a",
+          border: `1px solid ${isReached ? "#c9a84c" : "rgba(255,255,255,0.25)"}`,
+          boxShadow: isCurrent ? "0 0 0 5px rgba(201,168,76,0.14), 0 0 18px rgba(201,168,76,0.5)" : "none",
+        }}
+      />
+
+      <motion.div animate={{ opacity: isCurrent || lite ? 1 : 0.38 }} transition={{ duration: 0.6, ease }}>
+        {/* Number + tag */}
+        <motion.div
+          className="flex items-center gap-4 mb-4"
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={viewport}
+          transition={{ duration: 0.6, ease }}
+        >
+          <span className="text-[11px] font-bold tracking-[0.3em]" style={{ color: "#c9a84c" }}>
+            {step.n}
+          </span>
+          <span
+            className="text-[9px] font-bold tracking-[0.2em] uppercase px-2.5 py-1"
+            style={{ background: "rgba(201,168,76,0.1)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.28)" }}
+          >
+            {step.tag}
+          </span>
+        </motion.div>
+
+        {/* Title rises out from behind a mask */}
+        <h3
+          className="font-semibold text-white overflow-hidden"
+          style={{
+            fontFamily: "var(--font-geist-sans), sans-serif",
+            fontSize: "clamp(28px, 3.6vw, 52px)",
+            letterSpacing: "-0.045em",
+            lineHeight: 1.05,
+            paddingBottom: "0.12em",
+          }}
+        >
+          <motion.span
+            className="block"
+            initial={prefersReduced ? { opacity: 0 } : { y: "110%" }}
+            whileInView={prefersReduced ? { opacity: 1 } : { y: 0 }}
+            viewport={viewport}
+            transition={{ duration: 0.9, ease }}
+          >
+            {step.title}
+          </motion.span>
+        </h3>
+
+        <motion.p
+          className="mt-3 text-[15px] md:text-base leading-relaxed max-w-lg"
+          style={{ color: "rgba(255,255,255,0.55)" }}
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={viewport}
+          transition={{ duration: 0.7, ease, delay: 0.12 }}
+        >
+          {step.description}
+        </motion.p>
+
+        {/* Photo: wipes open from the top, with the image drifting inside */}
+        <motion.button
+          type="button"
+          onClick={onOpen}
+          aria-label={`${step.title} — see what's included`}
+          className="group relative block w-full mt-7 overflow-hidden text-left"
+          style={{ aspectRatio: "16 / 9", border: "1px solid rgba(255,255,255,0.08)" }}
+          initial={prefersReduced ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
+          // Always clear both: the starting state is chosen before we know if this is a phone.
+          whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+          viewport={viewport}
+          transition={lite ? { duration: 0.7, ease } : { duration: 1.1, ease: [0.76, 0, 0.24, 1], delay: 0.1 }}
+        >
+          <motion.img
+            src={step.img}
+            alt=""
+            loading="lazy"
+            className="absolute left-0 w-full object-cover transition-[filter] duration-700 group-hover:brightness-110"
+            style={{ top: "-10%", height: "120%", y: imgY }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(to top, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.15) 55%, rgba(10,10,10,0.05) 100%)" }}
+          />
+          <div className="absolute left-5 right-5 bottom-4 flex items-center justify-between gap-4">
+            <span className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: "rgba(255,255,255,0.6)" }}>
+              {step.category}
+            </span>
+            <span className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.18em] uppercase text-white">
+              <span className="hidden sm:inline">What&apos;s included</span>
+              <span
+                className="flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 group-hover:bg-[#c9a84c] group-hover:rotate-45"
+                style={{ background: "rgba(255,255,255,0.14)", backdropFilter: "blur(8px)" }}
+              >
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </span>
+          </div>
+        </motion.button>
+      </motion.div>
     </div>
   );
 }
 
 export default function ProcessSection() {
+  // `active` = step whose details pop-up is open; `current` = step the scroll is on.
   const [active, setActive] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Gold line draws down the timeline in step with the scroll.
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 0.5", "end 0.5"] });
+  const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+
+  const jumpTo = (i: number) =>
+    document.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <section
       id="process"
-      className="py-24 md:py-28 overflow-hidden"
-      style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.06)" }}
+      className="py-24 md:py-36"
+      style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.06)", overflowX: "clip" }}
     >
-      {/* Header */}
-      <motion.div
-        className="px-6 mb-10 max-w-7xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-4"
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-60px" }}
-      >
-        <div>
-          <motion.p variants={blurUp} className="text-[11px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>
-            The Process
-          </motion.p>
-          <motion.h2
-            variants={blurUp}
-            className="font-black text-white leading-none"
-            style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(32px, 5vw, 64px)", letterSpacing: "-0.04em" }}
+      <div className="px-6 max-w-7xl mx-auto md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 lg:gap-24">
+        {/* Left: heading + live step counter, pinned while the steps scroll past */}
+        <div className="md:sticky md:top-28 md:self-start mb-14 md:mb-0">
+          <motion.div
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-60px" }}
           >
-            How it works
-          </motion.h2>
+            <motion.p variants={blurUp} className="text-[11px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>
+              The Process
+            </motion.p>
+            <motion.h2
+              variants={blurUp}
+              className="font-black text-white leading-none"
+              style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(32px, 5vw, 64px)", letterSpacing: "-0.04em" }}
+            >
+              How it works
+            </motion.h2>
+            <motion.p variants={blurUp} className="mt-5 text-sm md:text-base max-w-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>
+              From first contact to a live website — handled end to end, no tech knowledge required.
+            </motion.p>
+          </motion.div>
+
+          <div className="hidden md:block mt-14">
+            {/* Counter: digits roll as the current step changes */}
+            <div className="flex items-baseline gap-3" aria-hidden="true">
+              <span
+                className="relative block overflow-hidden font-semibold"
+                style={{
+                  fontFamily: "var(--font-geist-sans), sans-serif",
+                  fontSize: "clamp(72px, 8.5vw, 124px)",
+                  letterSpacing: "-0.06em",
+                  lineHeight: 1,
+                  height: "1em",
+                  color: "#c9a84c",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={current}
+                    className="block"
+                    initial={{ y: "100%" }}
+                    animate={{ y: "0%" }}
+                    exit={{ y: "-100%" }}
+                    transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+                  >
+                    {pad(current + 1)}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              <span className="text-sm font-bold tracking-[0.25em]" style={{ color: "rgba(255,255,255,0.25)" }}>
+                / {pad(steps.length)}
+              </span>
+            </div>
+
+            <ul className="mt-8 flex flex-col gap-1">
+              {steps.map((step, i) => (
+                <li key={step.n}>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(i)}
+                    className="group flex items-center gap-4 py-1.5 text-left"
+                  >
+                    <span
+                      className="block h-px transition-all duration-500"
+                      style={{
+                        width: current === i ? 36 : 14,
+                        background: current === i ? "#c9a84c" : "rgba(255,255,255,0.2)",
+                      }}
+                    />
+                    <span
+                      className="text-[13px] font-semibold tracking-wide transition-colors duration-500 group-hover:text-white"
+                      style={{ color: current === i ? "#ffffff" : "rgba(255,255,255,0.35)" }}
+                    >
+                      {step.title}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <motion.p variants={blurUp} className="text-sm md:text-base max-w-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
-          From first contact to a live website — handled end to end, no tech knowledge required.
-        </motion.p>
-      </motion.div>
 
-      {/* Mobile infinite carousel */}
-      <MobileCarousel active={active} setActive={setActive} />
+        {/* Right: the timeline */}
+        <div ref={listRef} className="relative">
+          <div className="absolute left-[4px] top-2 bottom-0 w-px" style={{ background: "rgba(255,255,255,0.1)" }}>
+            <motion.div className="w-full h-full origin-top" style={{ scaleY: lineScale, background: "#c9a84c" }} />
+          </div>
 
-      {/* Desktop grid */}
-      <div className="hidden md:block px-6 max-w-7xl mx-auto">
-        <motion.div
-          className="grid md:grid-cols-5 gap-4"
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-40px" }}
-        >
           {steps.map((step, i) => (
-            <ProcessCard
+            <StepRow
               key={step.n}
               step={step}
               index={i}
-              isActive={active === i}
-              onClick={() => setActive(active === i ? null : i)}
+              isCurrent={current === i}
+              isReached={i <= current}
+              onCurrent={setCurrent}
+              onOpen={() => setActive(i)}
             />
           ))}
-        </motion.div>
+        </div>
       </div>
 
       {/* Zero risk callout */}
       <motion.div
-        className="mx-6 md:mx-auto max-w-7xl mt-6 p-6 md:p-7 flex gap-4 items-start"
+        className="mx-6 xl:mx-auto max-w-7xl mt-16 md:mt-24 p-6 md:p-7 flex gap-4 items-start"
         style={{ background: "#111", border: "1px solid rgba(255,255,255,0.07)" }}
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}

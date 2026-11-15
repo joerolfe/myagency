@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import useIsMobile from "@/lib/useIsMobile";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -57,6 +58,15 @@ function cardStyle(pos: number): React.CSSProperties {
 export default function WorkSection() {
   const [active, setActive] = useState(0);
   const [scale, setScale] = useState(1);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const lite = useIsMobile();
+  const reduceMotion = prefersReduced || lite;
+
+  // The stage grows into place as it scrolls up into view.
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.3"] });
+  const stageScale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.84, 1]);
+  const stageOpacity = useTransform(scrollYProgress, [0, 0.7], reduceMotion ? [1, 1] : [0.25, 1]);
 
   useEffect(() => {
     const t = setInterval(() => setActive(a => (a + 1) % sites.length), 10000);
@@ -73,16 +83,20 @@ export default function WorkSection() {
   return (
     <section
       id="work"
-      className="pb-14 md:pb-20 overflow-hidden"
+      className="pt-14 md:pt-20 pb-14 md:pb-20 overflow-hidden"
       style={{ background: "#0a0a0a" }}
     >
       {/* Carousel stage */}
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        style={{ height: Math.round(542 * scale), position: "relative", overflow: "hidden" }}
+        ref={stageRef}
+        style={{
+          height: Math.round(542 * scale),
+          position: "relative",
+          overflow: "hidden",
+          scale: stageScale,
+          opacity: stageOpacity,
+          transformOrigin: "50% 100%",
+        }}
       >
         <div style={{ transform: `scale(${scale})`, transformOrigin: "top center", height: 542 }}>
           <div className="relative h-[542px]" style={{ perspective: "1400px", perspectiveOrigin: "50% 45%" }}>
@@ -91,8 +105,13 @@ export default function WorkSection() {
               return (
                 <div key={site.url} className="absolute top-0 left-1/2 cursor-pointer" style={{ width: CARD_W, ...cardStyle(pos) }} onClick={() => pos !== 0 && setActive(i)}>
                   <BrowserShell>
-                    <iframe src={site.iframe} title={site.business} scrolling="no"
+                    {/* Three live sites at once is a lot for a phone, so there only the front card loads */}
+                    {lite && pos !== 0 ? (
+                      <div style={{ height: 500, background: "#0f0f0f" }} />
+                    ) : (
+                    <iframe src={site.iframe} title={site.business} scrolling="no" loading="lazy"
                       style={{ width: 1280, height: IFRAME_H, transform: `scale(${IFRAME_SCALE})`, transformOrigin: "top left", border: "none", pointerEvents: "none", display: "block" }} />
+                    )}
                   </BrowserShell>
                 </div>
               );
@@ -116,17 +135,17 @@ export default function WorkSection() {
       </motion.div>
 
       {/* Progress dots */}
-      <div className="flex items-center justify-center gap-2 mt-4">
-        {sites.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActive(i)}
-            className="h-1.5 rounded-full transition-all duration-300"
-            style={{
-              width: active === i ? 24 : 6,
-              background: active === i ? "#c9a84c" : "rgba(255,255,255,0.15)",
-            }}
-          />
+      <div className="flex items-center justify-center mt-1">
+        {sites.map((site, i) => (
+          <button key={i} onClick={() => setActive(i)} aria-label={`Show ${site.business}`} className="px-1 py-3.5">
+            <span
+              className="block h-1.5 rounded-full transition-all duration-300"
+              style={{
+                width: active === i ? 24 : 6,
+                background: active === i ? "#c9a84c" : "rgba(255,255,255,0.15)",
+              }}
+            />
+          </button>
         ))}
       </div>
 
