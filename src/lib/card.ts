@@ -1,4 +1,4 @@
-import { siteUrl, siteName, phone } from "@/lib/config";
+import { siteUrl, siteName, phone, email } from "@/lib/config";
 
 // Details on the digital business card (/card) and in the contact file it offers.
 export const card = {
@@ -9,6 +9,7 @@ export const card = {
   company: siteName,
   location: "Burton upon Trent",
   phone,
+  email,
   whatsapp: "https://wa.me/447857859135",
   instagram: { handle: "@joerolffe", href: "https://instagram.com/joerolffe" },
   website: siteUrl,
@@ -31,6 +32,7 @@ export function vcard() {
     `TITLE:${card.title}`,
     // International format, so it dials correctly from any phone's contacts.
     `TEL;TYPE=CELL,VOICE:${card.phone.href.replace("tel:", "").replace(/^0/, "+44")}`,
+    `EMAIL;TYPE=WORK,INTERNET:${card.email}`,
     `URL:${card.website}`,
     `X-SOCIALPROFILE;TYPE=instagram:${card.instagram.href}`,
     `ADR;TYPE=WORK:;;;${card.location};;;United Kingdom`,

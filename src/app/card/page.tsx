@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import QRCode from "qrcode";
 import { card, introUrl } from "@/lib/card";
 
@@ -19,6 +20,12 @@ const icon = {
       <path d="M17.5 6.5h.01" />
     </>
   ),
+  mail: (
+    <>
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 6-10 7L2 6" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="10" />
@@ -27,12 +34,12 @@ const icon = {
   ),
 };
 
-function Action({ href, label, sub, children, external }: { href: string; label: string; sub: string; children: React.ReactNode; external?: boolean }) {
+function Action({ href, label, sub, children, external, wide }: { href: string; label: string; sub: string; children: React.ReactNode; external?: boolean; wide?: boolean }) {
   return (
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex items-center gap-2.5 p-3 transition-colors duration-200 hover:bg-white/[0.06] active:bg-white/[0.08]"
+      className={`${wide ? "min-[360px]:col-span-2 " : ""}flex items-center gap-2.5 p-3 transition-colors duration-200 hover:bg-white/[0.06] active:bg-white/[0.08]`}
       style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14 }}
     >
       <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center" style={{ background: "rgba(201,168,76,0.1)", borderRadius: 9 }}>
@@ -116,6 +123,7 @@ export default async function CardPage() {
             <div className="mt-7 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
               <Action href={card.phone.href} label="Call" sub={card.phone.display}>{icon.phone}</Action>
               <Action href={card.whatsapp} label="WhatsApp" sub="Message me" external>{icon.chat}</Action>
+              <Action href={`mailto:${card.email}`} label="Email" sub={card.email} wide>{icon.mail}</Action>
               <Action href={card.instagram.href} label="Instagram" sub={card.instagram.handle} external>{icon.insta}</Action>
               <Action href="/" label="Website" sub="See my work">{icon.globe}</Action>
             </div>
@@ -159,9 +167,14 @@ export default async function CardPage() {
           </div>
         </section>
 
-        <p className="mt-6 text-center text-[11px]" style={{ color: "rgba(255,255,255,0.25)" }}>
+        <Link
+          href="/"
+          className="mt-6 mx-auto flex w-fit items-center gap-2 text-[12px] font-bold"
+          style={{ color: "rgba(255,255,255,0.45)" }}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{icon.globe}</svg>
           {domain}
-        </p>
+        </Link>
       </div>
     </main>
   );

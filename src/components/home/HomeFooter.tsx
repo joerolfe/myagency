@@ -5,7 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { phone } from "@/lib/config";
+import { phone, email } from "@/lib/config";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -65,7 +65,7 @@ const pages = [
 const socials = [
   { label: "Instagram", href: "https://instagram.com/joerolffe" },
   { label: "WhatsApp", href: "https://wa.me/447857859135" },
-  { label: "Email", href: "/contact" },
+  { label: "Email", href: `mailto:${email}` },
 ];
 
 const marqueeItems = [

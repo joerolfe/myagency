@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { email } from "@/lib/config";
 
 function FlipLink({
   label,
@@ -339,7 +340,7 @@ export default function HomeNav() {
               {[
                 { label: "Instagram", href: "https://instagram.com/joerolffe" },
                 { label: "WhatsApp", href: "https://wa.me/447857859135" },
-                { label: "Email", href: "/contact" },
+                { label: "Email", href: `mailto:${email}` },
               ].map((s) => (
                 <FlipLink
                   key={s.label}
