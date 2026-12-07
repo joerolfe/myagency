@@ -9,7 +9,7 @@ const MESSAGE = "Hi Joseph, I'd like to find out more about getting a website fo
 export default function WhatsAppButton() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
-  const hidden = pathname.startsWith("/demo") || pathname === "/contact" || pathname === "/privacy";
+  const hidden = pathname.startsWith("/demo") || pathname === "/contact" || pathname === "/privacy" || pathname === "/intro" || pathname === "/card";
 
   useEffect(() => {
     const footer = document.querySelector("footer");

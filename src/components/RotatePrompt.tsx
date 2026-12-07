@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function RotatePrompt() {
   const [show, setShow] = useState(false);
+  // The QR intro video is fine sideways: don't cover it.
+  const onIntro = usePathname() === "/intro";
 
   useEffect(() => {
     const check = () => {
@@ -21,7 +24,7 @@ export default function RotatePrompt() {
     };
   }, []);
 
-  if (!show) return null;
+  if (!show || onIntro) return null;
 
   return (
     <div

@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const showCurtain = pathname !== "/" && !pathname.startsWith("/demo");
+  const showCurtain = pathname !== "/" && pathname !== "/intro" && !pathname.startsWith("/demo");
 
   return (
     <>
