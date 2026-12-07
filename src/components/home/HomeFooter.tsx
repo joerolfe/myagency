@@ -172,7 +172,7 @@ function CardWithNotch({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className="pb-0 md:pb-5" style={{ clipPath, background: "#0f0f0f", position: "relative" }}>
+    <div ref={ref} className="pb-0 md:pb-5 bg-[#0a0a0a] md:bg-[#0f0f0f]" style={{ clipPath, position: "relative" }}>
       {children}
     </div>
   );
@@ -422,23 +422,24 @@ export default function HomeFooter() {
         </CardWithNotch>
       </div>
 
-      {/* Bottom bar — on the gold strip */}
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 md:px-8 py-4 sm:py-2 bg-[#c9a84c] md:bg-transparent" style={{ zIndex: 1 }}>
-        <p className="text-[11px] font-semibold tracking-wide" style={{ color: "rgba(0,0,0,0.45)" }}>
+      {/* Bottom bar — phones: a quiet dark strip under a hairline; larger screens: on the gold */}
+      <div
+        className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-2 mx-6 md:mx-0 px-0 md:px-8 py-6 md:py-2 border-t border-white/[0.08] md:border-0"
+        style={{ zIndex: 1 }}
+      >
+        <p className="text-[11px] font-semibold tracking-wide text-white/35 md:text-black/45">
           &copy; {new Date().getFullYear()} Rolfe Brand Scaling · All rights reserved
         </p>
         <div className="flex items-center gap-8 whitespace-nowrap">
           <Link
             href="/privacy"
-            className="text-[11px] font-black tracking-[0.2em] uppercase hover:opacity-60 transition-opacity"
-            style={{ color: "#0a0a0a" }}
+            className="text-[11px] font-black tracking-[0.2em] uppercase hover:opacity-60 transition-opacity text-white/60 md:text-[#0a0a0a]"
           >
             Privacy Policy
           </Link>
           <Link
             href="/contact"
-            className="text-[11px] font-black tracking-[0.2em] uppercase hover:opacity-60 transition-opacity"
-            style={{ color: "#0a0a0a" }}
+            className="text-[11px] font-black tracking-[0.2em] uppercase hover:opacity-60 transition-opacity text-white/60 md:text-[#0a0a0a]"
           >
             Contact
           </Link>
