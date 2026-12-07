@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from "motion/react";
 import Reveal from "@/components/Reveal";
+import useIsMobile from "@/lib/useIsMobile";
 
 const STATEMENT: { text: string; gold?: boolean }[] = [
   { text: "We" },
@@ -33,6 +34,7 @@ function Word({
   const opacity = useTransform(progress, range, [0.14, 1]);
   return (
     <motion.span
+      data-still
       className="inline-block"
       style={{ opacity, marginRight: "0.24em", color: gold ? "#c9a84c" : undefined }}
     >
@@ -43,7 +45,10 @@ function Word({
 
 export default function StatementSection() {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Phones get the statement fully lit, without the scroll-linked fill.
   const reduceMotion = useReducedMotion();
+  const lite = useIsMobile();
+  const still = reduceMotion || lite;
 
   // The statement fills in word by word as it travels up the viewport.
   const { scrollYProgress } = useScroll({
@@ -57,7 +62,7 @@ export default function StatementSection() {
   };
 
   return (
-    <section className="pt-28 md:pt-44 pb-14 md:pb-20 px-6 text-center" style={{ background: "#0a0a0a" }}>
+    <section className="pt-24 md:pt-44 pb-16 md:pb-20 px-6 text-center" style={{ background: "#0a0a0a" }}>
       <div className="max-w-5xl mx-auto">
         <h2
           ref={headingRef}
@@ -71,7 +76,7 @@ export default function StatementSection() {
           }}
         >
           {STATEMENT.map((w, i) => {
-            if (reduceMotion) {
+            if (still) {
               return (
                 <span key={i} className="inline-block" style={{ marginRight: "0.24em", color: w.gold ? "#c9a84c" : undefined }}>
                   {w.text}

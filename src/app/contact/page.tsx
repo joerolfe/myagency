@@ -233,17 +233,17 @@ export default function ContactPage() {
         <div className="max-w-6xl mx-auto grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-12 md:gap-16 lg:gap-24 items-start">
 
           {/* Left: who you're talking to. Stays in view beside the form on desktop. */}
-          <motion.div className="md:sticky md:top-28" variants={stagger} initial="hidden" animate="show">
-            <motion.p variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-5" style={{ color: "#c9a84c" }}>Get in Touch</motion.p>
-            <motion.h1 variants={fadeUp} className="font-black text-white mb-5" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(34px,4.4vw,60px)", letterSpacing: "-0.04em", lineHeight: 1.02 }}>
+          <motion.div data-still className="md:sticky md:top-28" variants={stagger} initial="hidden" animate="show">
+            <motion.p data-still variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-5" style={{ color: "#c9a84c" }}>Get in Touch</motion.p>
+            <motion.h1 data-still variants={fadeUp} className="font-black text-white mb-5" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(34px,4.4vw,60px)", letterSpacing: "-0.04em", lineHeight: 1.02 }}>
               Ready to get your business{" "}<span style={{ color: "#c9a84c" }}>online properly?</span>
             </motion.h1>
-            <motion.p variants={fadeUp} className="text-base leading-relaxed max-w-md mb-8" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <motion.p data-still variants={fadeUp} className="text-base leading-relaxed max-w-md mb-8" style={{ color: "rgba(255,255,255,0.5)" }}>
               Drop me a message and I&apos;ll come back to you the same day. No pressure, no commitment — just a conversation about what you need.
             </motion.p>
 
             {/* Joe */}
-            <motion.div variants={fadeUp} className="flex items-center gap-4 mb-8">
+            <motion.div data-still variants={fadeUp} className="flex items-center gap-4 mb-8">
               <div className="relative flex-shrink-0">
                 <div className="w-14 h-14 overflow-hidden" style={{ border: "1px solid rgba(201,168,76,0.3)" }}>
                   <Image src="/joe.png" alt="Joseph Rolfe" width={56} height={56} className="w-full h-full object-cover object-[center_22%]" />
@@ -257,7 +257,7 @@ export default function ContactPage() {
             </motion.div>
 
             {/* Prefer to talk? */}
-            <motion.div variants={fadeUp}>
+            <motion.div data-still variants={fadeUp}>
               <p className="text-[11px] font-black tracking-[0.15em] uppercase mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>Prefer to talk?</p>
               <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3">
                 <a href="tel:07857859135" className="flex items-center justify-center gap-3 px-6 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.14)", color: "rgba(255,255,255,0.75)" }}>
@@ -272,7 +272,7 @@ export default function ContactPage() {
             </motion.div>
 
             {/* Reassurance — beside the form on desktop, below it on mobile */}
-            <motion.div variants={fadeUp} className="hidden md:block mt-10 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <motion.div data-still variants={fadeUp} className="hidden md:block mt-10 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
               <TrustList />
             </motion.div>
           </motion.div>

@@ -128,6 +128,11 @@ function CardWithNotch({ children }: { children: React.ReactNode }) {
     if (!el) return;
 
     const update = () => {
+      // Phones get a plain full-width panel: the notch reads as clutter at that size.
+      if (window.innerWidth < 768) {
+        setClipPath("none");
+        return;
+      }
       const w = el.offsetWidth;
       const h = el.offsetHeight;
       const r = 44;     // top + side corner radius
@@ -167,7 +172,7 @@ function CardWithNotch({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} style={{ clipPath, background: "#0f0f0f", position: "relative", paddingBottom: 20 }}>
+    <div ref={ref} className="pb-0 md:pb-5" style={{ clipPath, background: "#0f0f0f", position: "relative" }}>
       {children}
     </div>
   );
@@ -187,18 +192,13 @@ export default function HomeFooter() {
     const btn = btnRef.current;
     if (!heading || !btn) return;
 
+    // Phones and touch screens get the footer as it finally looks: no scroll-linked reveals.
+    // (The dark overlay is hidden for them in CSS.)
+    if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) return;
+
     // Scroll-driven gold reveal — the gold rises from the bottom edge behind a soft feathered
     // edge (see the overlay's gradient), rather than the whole footer cross-fading at once.
-    const lite = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    if (gradient && footer && lite) {
-      // Phones: a simple opacity fade, which the browser can do without repainting.
-      gradient.style.setProperty("--reveal", "0");
-      gsap.to(gradient, {
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: footer, start: "top 85%", end: "bottom bottom", scrub: true },
-      });
-    } else if (gradient && footer) {
+    if (gradient && footer) {
       gsap.fromTo(
         gradient,
         { "--reveal": 0 },
@@ -258,13 +258,13 @@ export default function HomeFooter() {
   }, []);
 
   return (
-    <footer ref={footerRef} style={{ background: "#c9a84c", position: "relative" }}>
+    <footer ref={footerRef} className="relative bg-[#0a0a0a] md:bg-[#c9a84c]">
 
       {/* Dark overlay — a tall, soft gradient edge that lifts away upward as --reveal goes 0 → 1,
           so the gold glows in from the bottom of the page */}
       <div
         ref={gradientRef}
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none lite:hidden"
         style={{
           ["--reveal" as string]: 0,
           background:
@@ -273,9 +273,9 @@ export default function HomeFooter() {
       />
 
       {/* Card with notch clipped directly into the shape */}
-      <div className="relative px-4 md:px-6 pt-4" style={{ zIndex: 1 }}>
+      <div className="relative md:px-6 md:pt-4" style={{ zIndex: 1 }}>
         <CardWithNotch>
-        <div className="relative flex flex-col px-6 md:px-12 pt-24 md:pt-56 pb-6 overflow-hidden">
+        <div className="relative flex flex-col px-6 md:px-12 pt-0 md:pt-56 pb-0 md:pb-6 overflow-hidden">
         {/* Topographic gold pattern */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -287,22 +287,24 @@ export default function HomeFooter() {
           }}
         />
 
-        {/* ── MOBILE layout ── */}
-        <div className="flex flex-col md:hidden flex-1">
+        {/* ── MOBILE layout: static, one column ── */}
+        <div className="md:hidden relative">
+          <div className="h-px -mx-6" style={{ background: "linear-gradient(90deg, transparent, rgba(201,168,76,0.7), transparent)" }} />
 
-          {/* Headline + CTA — top */}
-          <div className="flex flex-col items-center text-center gap-5 pt-4">
+          <div className="pt-16 pb-12">
+            <p className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Let&apos;s talk</p>
             <h2
-              ref={headingRef}
-              className="font-black text-white leading-none"
-              style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(32px, 9vw, 52px)", letterSpacing: "-0.04em" }}
+              className="font-black text-white"
+              style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(34px, 10vw, 46px)", letterSpacing: "-0.045em", lineHeight: 1 }}
             >
               Ready to grow<br /><span style={{ color: "#c9a84c" }}>your business?</span>
             </h2>
+            <p className="mt-4 text-[14px] leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>
+              Free demo first. No upfront cost. You own the site.
+            </p>
             <a
-              ref={btnRef}
               href="/contact"
-              className="flex items-center justify-between w-full px-6 py-4 font-black text-[13px] tracking-widest uppercase"
+              className="mt-8 flex items-center justify-between w-full px-6 py-4 font-black text-[13px] tracking-[0.14em] uppercase active:opacity-80"
               style={{ background: "#c9a84c", color: "#0a0a0a" }}
             >
               Book a Free Call
@@ -310,31 +312,62 @@ export default function HomeFooter() {
                 <path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </a>
-            <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.2)" }}>Free demo · No upfront cost · You own the site</p>
+            <a
+              href={phone.href}
+              className="mt-3 flex items-center justify-between w-full px-6 py-4 font-bold text-[13px] tracking-[0.06em] text-white border active:bg-white/5"
+              style={{ borderColor: "rgba(255,255,255,0.14)" }}
+            >
+              <span>
+                <span className="text-[10px] font-black tracking-[0.3em] uppercase mr-3" style={{ color: "rgba(255,255,255,0.35)" }}>Call</span>
+                {phone.display}
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" stroke="#c9a84c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
           </div>
 
-          {/* Pages + Socials — pinned to bottom */}
-          <div className="grid grid-cols-2 gap-4 mt-auto translate-y-[12px]">
-            <div className="flex flex-col gap-1">
-              <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>Pages</p>
-              {pages.map((p) => (
-                <FlipLink key={p.label} label={p.label} href={p.href} className="font-black leading-[2]"
-                  style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "15px", letterSpacing: "-0.03em", color: "white" }} />
-              ))}
-            </div>
-            <div className="flex flex-col gap-1 items-end">
-              <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>Follow On</p>
-              {socials.map((s) => (
-                <FlipLink key={s.label} label={s.label} href={s.href} external={s.href.startsWith("http")} className="font-black leading-[2]"
-                  style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "15px", letterSpacing: "-0.03em", color: "white" }} />
-              ))}
-              <div className="mt-3">
-                <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-1 text-right" style={{ color: "rgba(255,255,255,0.3)" }}>Call Us</p>
-                <FlipLink label={phone.display} href={phone.href} className="font-black"
-                  style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "13px", letterSpacing: "-0.02em", color: "white" }} />
-              </div>
+          <div className="grid grid-cols-2 gap-6 py-10" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <nav aria-label="Footer">
+              <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-4" style={{ color: "rgba(255,255,255,0.3)" }}>Pages</p>
+              <ul className="flex flex-col">
+                {pages.map((p) => (
+                  <li key={p.label}>
+                    <Link href={p.href} className="block py-1.5 font-bold text-[15px] text-white active:text-[#c9a84c]" style={{ letterSpacing: "-0.01em" }}>
+                      {p.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div>
+              <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-4" style={{ color: "rgba(255,255,255,0.3)" }}>Follow</p>
+              <ul className="flex flex-col">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="block py-1.5 font-bold text-[15px] text-white active:text-[#c9a84c]"
+                      style={{ letterSpacing: "-0.01em" }}
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+
+          {/* Wordmark */}
+          <Link
+            href="/"
+            className="block font-black leading-[0.8] text-center pb-6 select-none"
+            style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "31vw", letterSpacing: "-0.06em", color: "rgba(255,255,255,0.04)" }}
+            aria-label="Rolfe Brand Scaling — home"
+          >
+            Rolfe<span style={{ color: "rgba(201,168,76,0.12)" }}>.</span>
+          </Link>
         </div>
 
         {/* ── DESKTOP layout: original 3-col ── */}
@@ -381,14 +414,16 @@ export default function HomeFooter() {
           </div>
         </div>
 
-        {/* Marquee strip — inside card at bottom */}
-        <Marquee />
+        {/* Marquee strip — inside card at bottom (larger screens only) */}
+        <div className="hidden md:block">
+          <Marquee />
+        </div>
         </div>
         </CardWithNotch>
       </div>
 
       {/* Bottom bar — on the gold strip */}
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 md:px-8 py-3 sm:py-2" style={{ zIndex: 1 }}>
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 md:px-8 py-4 sm:py-2 bg-[#c9a84c] md:bg-transparent" style={{ zIndex: 1 }}>
         <p className="text-[11px] font-semibold tracking-wide" style={{ color: "rgba(0,0,0,0.45)" }}>
           &copy; {new Date().getFullYear()} Rolfe Brand Scaling · All rights reserved
         </p>

@@ -99,18 +99,18 @@ const faqs = [
 /** Centred section heading: eyebrow fades in, the title rises out from behind a mask. */
 function SectionHeading({ eyebrow, title, sub, size = "clamp(28px,4vw,52px)" }: { eyebrow: string; title: string; sub?: string; size?: string }) {
   return (
-    <motion.div
+    <motion.div data-still
       className="text-center mb-12 md:mb-16"
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
     >
-      <motion.p variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>{eyebrow}</motion.p>
+      <motion.p data-still variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>{eyebrow}</motion.p>
       <h2 className="font-black text-white overflow-hidden" style={{ fontFamily: "var(--font-geist-sans)", fontSize: size, letterSpacing: "-0.04em", lineHeight: 1.05, paddingBottom: "0.14em" }}>
-        <motion.span className="block" variants={line}>{title}</motion.span>
+        <motion.span data-still className="block" variants={line}>{title}</motion.span>
       </h2>
-      {sub && <motion.p variants={fadeUp} className="text-sm max-w-lg mx-auto mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>{sub}</motion.p>}
+      {sub && <motion.p data-still variants={fadeUp} className="text-sm max-w-lg mx-auto mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>{sub}</motion.p>}
     </motion.div>
   );
 }
@@ -147,7 +147,7 @@ function IncludedList() {
   };
 
   return (
-    <motion.div
+    <motion.div data-still
       ref={ref}
       onMouseMove={onMove}
       className="group/list relative grid sm:grid-cols-2 sm:gap-x-12"
@@ -164,7 +164,7 @@ function IncludedList() {
       />
 
       {included.map((item, i) => (
-        <motion.div
+        <motion.div data-still
           key={item.label}
           variants={fadeUp}
           className="group relative flex items-start gap-5 py-6 md:py-7"
@@ -292,8 +292,8 @@ export default function ServicesPage() {
         <motion.div className="absolute top-[-10%] right-[-8%] w-[600px] h-[600px] rounded-full pointer-events-none" style={{ y: glowA, background: "radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 65%)" }} />
         <motion.div className="absolute bottom-[-5%] left-[-5%] w-[450px] h-[450px] rounded-full pointer-events-none" style={{ y: glowB, background: "radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 65%)" }} />
         <motion.div className="relative max-w-5xl mx-auto text-center" style={{ y: heroY, opacity: heroOpacity }}>
-          <motion.div variants={heroStagger} initial="hidden" animate="show">
-            <motion.p variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-6" style={{ color: "#c9a84c" }}>Services &amp; Pricing</motion.p>
+          <motion.div data-still variants={heroStagger} initial="hidden" animate="show">
+            <motion.p data-still variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-6" style={{ color: "#c9a84c" }}>Services &amp; Pricing</motion.p>
             <h1 className="font-black text-white mb-7" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(30px,4.8vw,68px)", letterSpacing: "-0.045em", lineHeight: 1.02 }}>
               {[
                 { text: "A proper website, handled", gold: false },
@@ -301,21 +301,21 @@ export default function ServicesPage() {
                 { text: "for a price that makes sense", gold: true },
               ].map((l) => (
                 <span key={l.text} className="block overflow-hidden" style={{ paddingBottom: "0.14em", marginBottom: "-0.14em", textWrap: "balance" }}>
-                  <motion.span className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>{l.text}</motion.span>
+                  <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>{l.text}</motion.span>
                 </span>
               ))}
             </h1>
-            <motion.p variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <motion.p data-still variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: "rgba(255,255,255,0.5)" }}>
               No templates. No hidden fees. No tech headaches. You see a free demo first — then decide.
             </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
+            <motion.div data-still variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
               <Link href="/contact" className="group inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
                 Get a Free Demo
                 <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
               <a href="#packages" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Packages</a>
             </motion.div>
-            <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3">
+            <motion.div data-still variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3">
               {["Free demo first", "£0 upfront", "~2 week turnaround", "You own the site"].map((t) => (
                 <span key={t} className="flex items-center gap-2 px-4 py-1.5 text-sm font-medium" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>
                   <span style={{ color: "#c9a84c" }}>✓</span> {t}
@@ -330,22 +330,22 @@ export default function ServicesPage() {
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
           {/* Heading — stays beside the list on desktop */}
-          <motion.div
+          <motion.div data-still
             className="mb-10 lg:mb-0 lg:sticky lg:top-32 lg:self-start"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-80px" }}
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
           >
-            <motion.p variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Every package includes</motion.p>
+            <motion.p data-still variants={fadeUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Every package includes</motion.p>
             <h2 className="font-black text-white" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(30px,3.8vw,52px)", letterSpacing: "-0.045em", lineHeight: 1.02 }}>
               {["All of this,", "as standard"].map((l) => (
                 <span key={l} className="block overflow-hidden" style={{ paddingBottom: "0.14em", marginBottom: "-0.14em" }}>
-                  <motion.span className="block" variants={prefersReduced ? fadeUp : line}>{l}</motion.span>
+                  <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line}>{l}</motion.span>
                 </span>
               ))}
             </h2>
-            <motion.p variants={fadeUp} className="text-sm md:text-base leading-relaxed max-w-xs mt-5" style={{ color: "rgba(255,255,255,0.45)" }}>
+            <motion.p data-still variants={fadeUp} className="text-sm md:text-base leading-relaxed max-w-xs mt-5" style={{ color: "rgba(255,255,255,0.45)" }}>
               No matter which package you choose, every site comes with these included.
             </motion.p>
           </motion.div>
@@ -358,7 +358,7 @@ export default function ServicesPage() {
       <section id="packages" className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", scrollMarginTop: 40 }}>
         <div className="max-w-6xl mx-auto">
           <SectionHeading eyebrow="Packages" title="Choose your package" sub="All packages are one-off payments. Monthly retainer is optional — not required." />
-          <motion.div
+          <motion.div data-still
             className="grid grid-cols-1 md:grid-cols-3 gap-4 md:items-stretch"
             initial="hidden"
             whileInView="show"
@@ -366,12 +366,12 @@ export default function ServicesPage() {
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }}
           >
             {packages.map((pkg) => (
-              <motion.div key={pkg.name} variants={cardRise} className={pkg.featured ? "md:-my-3" : ""}>
+              <motion.div data-still key={pkg.name} variants={cardRise} className={pkg.featured ? "md:-my-3" : ""}>
                 <PackageCard pkg={pkg} />
               </motion.div>
             ))}
           </motion.div>
-          <motion.p className="text-center text-sm mt-10" style={{ color: "rgba(255,255,255,0.35)" }} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3 }}>
+          <motion.p data-still className="text-center text-sm mt-10" style={{ color: "rgba(255,255,255,0.35)" }} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3 }}>
             Not sure which package is right for you?{" "}
             <Link href="/contact" className="font-bold hover:opacity-80 transition-opacity" style={{ color: "#c9a84c" }}>Just ask — I&apos;ll recommend the best fit.</Link>
           </motion.p>
@@ -382,7 +382,7 @@ export default function ServicesPage() {
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-5xl mx-auto">
           <SectionHeading eyebrow="Add-ons" title="Optional extras" sub="Bolt these on to any package to get more out of your new website." />
-          <motion.div
+          <motion.div data-still
             className="grid md:grid-cols-3 gap-4"
             initial="hidden"
             whileInView="show"
@@ -390,7 +390,7 @@ export default function ServicesPage() {
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
           >
             {addons.map((a) => (
-              <motion.div key={a.name} variants={cardRise} className="h-full">
+              <motion.div data-still key={a.name} variants={cardRise} className="h-full">
                 <div className="h-full p-6 flex flex-col transition-[transform,border-color] duration-500 ease-out hover:-translate-y-1" style={{ background: "#111", border: a.featured ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.07)", boxShadow: a.featured ? "0 0 30px rgba(201,168,76,0.08)" : "none" }}>
                   {a.featured && <div className="h-px w-full mb-5" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />}
                   <div className="flex items-start justify-between gap-2 mb-3">
@@ -417,7 +417,7 @@ export default function ServicesPage() {
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-2xl mx-auto">
           <SectionHeading eyebrow="FAQs" title="Pricing questions" sub="Everything you need to know before getting started." size="clamp(24px,4vw,44px)" />
-          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease }}>
+          <motion.div data-still initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease }}>
             <FAQ />
           </motion.div>
         </div>
@@ -426,23 +426,23 @@ export default function ServicesPage() {
       {/* Guarantee */}
       <section className="py-20 md:py-28 px-6 relative overflow-hidden" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 55% 70% at 50% 50%, rgba(201,168,76,0.08) 0%, transparent 70%)" }} />
-        <motion.div
+        <motion.div data-still
           className="relative max-w-3xl mx-auto text-center"
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
         >
-          <motion.div variants={fadeUp} className="w-12 h-12 mx-auto mb-7 flex items-center justify-center" style={{ background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.3)" }}>
+          <motion.div data-still variants={fadeUp} className="w-12 h-12 mx-auto mb-7 flex items-center justify-center" style={{ background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.3)" }}>
             <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 7L6 12L17 1" stroke="#c9a84c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </motion.div>
           <h2 className="font-black text-white overflow-hidden mb-5" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(32px,5.4vw,72px)", letterSpacing: "-0.045em", lineHeight: 1, paddingBottom: "0.14em" }}>
-            <motion.span className="block" variants={prefersReduced ? fadeUp : line}>Zero risk guarantee</motion.span>
+            <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line}>Zero risk guarantee</motion.span>
           </h2>
-          <motion.p variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <motion.p data-still variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: "rgba(255,255,255,0.5)" }}>
             I build a working demo of your site before you spend a penny. If you see it and decide it&apos;s not for you — no invoice, no awkward conversation. You walk away with nothing to lose.
           </motion.p>
-          <motion.div variants={fadeUp}>
+          <motion.div data-still variants={fadeUp}>
             <Link href="/contact" className="group inline-flex items-center gap-2.5 px-8 py-4 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
               Get a Free Demo
               <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>

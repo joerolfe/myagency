@@ -20,6 +20,13 @@ export default function StatsSection() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    // Phones keep the finished numbers the page was rendered with: no count-up, no fade-in.
+    if (window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) return;
+
+    stats.forEach((stat, i) => {
+      const el = numbersRef.current[i];
+      if (el) el.textContent = `${stat.prefix ?? ""}0${stat.suffix}`;
+    });
 
     const ctx = gsap.context(() => {
       stats.forEach((stat, i) => {
@@ -61,10 +68,10 @@ export default function StatsSection() {
   return (
     <section
       ref={sectionRef}
-      className="px-6 py-20 md:py-28"
+      className="px-6 py-16 md:py-28"
       style={{ background: "#0a0a0a", borderTop: "1px solid rgba(201,168,76,0.2)" }}
     >
-      <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
+      <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 md:gap-4">
         {stats.map((stat, i) => (
           <div key={i} className="stat-card text-center">
             <div
@@ -77,7 +84,7 @@ export default function StatsSection() {
               }}
             >
               <span ref={(el) => { numbersRef.current[i] = el; }}>
-                {stat.prefix ?? ""}{0}{stat.suffix}
+                {stat.prefix ?? ""}{stat.value}{stat.suffix}
               </span>
             </div>
             <p className="text-[11px] font-semibold tracking-[0.2em] uppercase" style={{ color: "#a0a0a0" }}>

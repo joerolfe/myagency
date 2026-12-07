@@ -9,6 +9,13 @@
   --font-geist: var(--font-geist-sans);
 }
 
+/* Phones and touch screens — the same query as src/lib/useIsMobile.ts.
+   `lite:` utilities apply only there, e.g. `lite:hidden`, `lite:static`. */
+@custom-variant lite {
+  @media (max-width: 767px) { @slot; }
+  @media (pointer: coarse) { @slot; }
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -97,4 +104,18 @@ body {
   .page-curtain { display: none; }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; }
+}
+
+/* ── Phones & touch screens: no scroll motion ─────────────────────────
+   Older phones struggle with scroll-linked and reveal-on-scroll animation, so there
+   every element marked data-still simply sits in its finished position. This is
+   plain CSS, so it holds before any script has loaded: nothing is ever left hidden
+   waiting for an animation to play. */
+@media (max-width: 767px), (pointer: coarse) {
+  [data-still] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
 }

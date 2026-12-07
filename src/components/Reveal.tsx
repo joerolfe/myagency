@@ -19,7 +19,7 @@ export default function Reveal({
   const reduceMotion = useReducedMotion();
 
   return (
-    <motion.div
+    <motion.div data-still
       initial={{ opacity: 0, y: reduceMotion ? 0 : y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}

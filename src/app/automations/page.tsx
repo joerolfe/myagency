@@ -139,7 +139,7 @@ const faqs = [
 /** An example text conversation. Bubbles pop in one after another. */
 function Thread({ bubbles, compact = false }: { bubbles: Bubble[]; compact?: boolean }) {
   return (
-    <motion.div
+    <motion.div data-still
       className="flex flex-col gap-2.5"
       initial="hidden"
       animate="show"
@@ -147,7 +147,7 @@ function Thread({ bubbles, compact = false }: { bubbles: Bubble[]; compact?: boo
     >
       {bubbles.map((b, i) =>
         b.from === "sys" ? (
-          <motion.p
+          <motion.p data-still
             key={i}
             variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.4 } } }}
             className="self-center text-[10px] font-bold tracking-[0.12em] uppercase px-3 py-1 mb-1"
@@ -156,7 +156,7 @@ function Thread({ bubbles, compact = false }: { bubbles: Bubble[]; compact?: boo
             {b.text}
           </motion.p>
         ) : (
-          <motion.p
+          <motion.p data-still
             key={i}
             variants={{ hidden: { opacity: 0, y: 10, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease } } }}
             className={`max-w-[84%] px-3.5 py-2.5 leading-snug ${compact ? "text-[13px]" : "text-[13.5px]"} ${b.from === "biz" ? "self-end" : "self-start"}`}
@@ -232,7 +232,7 @@ function AutomationRow({
 
   return (
     <div ref={ref} className="py-10 md:py-0 md:min-h-[62vh] flex flex-col justify-center" style={{ borderTop: index > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
-      <motion.div animate={{ opacity: isCurrent || lite ? 1 : 0.32 }} transition={{ duration: 0.5, ease }}>
+      <motion.div data-still animate={{ opacity: isCurrent || lite ? 1 : 0.32 }} transition={{ duration: 0.5, ease }}>
         <p className="text-[11px] font-black tracking-[0.3em] mb-4" style={{ color: "#c9a84c" }}>
           {String(index + 1).padStart(2, "0")} <span style={{ color: "rgba(255,255,255,0.25)" }}>/ {String(automations.length).padStart(2, "0")}</span>
         </p>
@@ -253,7 +253,7 @@ function AutomationRow({
 
       {/* On phones there's no side-by-side demo, so each automation shows its own conversation */}
       <div className="md:hidden mt-7 p-4" style={{ background: "#0d0d0e", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 18, minHeight: 150 }}>
-        {seen && <Thread bubbles={threads[index]} compact />}
+        {(seen || lite) && <Thread bubbles={threads[index]} compact />}
       </div>
     </div>
   );
@@ -265,14 +265,17 @@ function ProcessStep({ step, index, total, progress }: { step: (typeof steps)[nu
   const lit = (p: number) => clamp01((p - at + 0.12) / 0.12);
   const opacity = useTransform(progress, (p) => 0.35 + 0.65 * lit(p));
   const fill = useTransform(progress, (p) => lit(p));
+  const numberColour = useTransform(progress, (p) => (lit(p) > 0.5 ? "#0a0a0a" : "#c9a84c"));
+  // Phones show the steps still: gold numbers in outline squares, no fill tracking the scroll.
+  const lite = useIsMobile();
   const last = index === total - 1;
   return (
     <div className="relative flex gap-7 md:gap-10">
       <div className="relative flex-shrink-0 w-11 h-11 flex items-center justify-center font-black text-sm" style={{ background: "#0a0a0a", border: "1px solid rgba(201,168,76,0.35)", color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>
-        <motion.span className="absolute inset-0" style={{ background: "#c9a84c", opacity: fill }} />
-        <motion.span className="relative" style={{ color: useTransform(progress, (p) => (lit(p) > 0.5 ? "#0a0a0a" : "#c9a84c")) }}>{step.n}</motion.span>
+        <motion.span className="absolute inset-0 lite:hidden" style={{ background: "#c9a84c", opacity: fill }} />
+        <motion.span className="relative" style={{ color: lite ? "#c9a84c" : numberColour }}>{step.n}</motion.span>
       </div>
-      <motion.div className={`${last ? "" : "pb-12 md:pb-16"} pt-2`} style={{ opacity }}>
+      <motion.div data-still className={`${last ? "" : "pb-12 md:pb-16"} pt-2`} style={{ opacity }}>
         <h3 className="font-black text-white mb-2" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(18px,2vw,24px)", letterSpacing: "-0.03em" }}>{step.title}</h3>
         <p className="text-sm md:text-[15px] leading-relaxed max-w-lg" style={{ color: "rgba(255,255,255,0.5)" }}>{step.body}</p>
       </motion.div>
@@ -347,8 +350,8 @@ export default function AutomationsPage() {
         <motion.div className="absolute bottom-[-5%] left-[-5%] w-[450px] h-[450px] rounded-full pointer-events-none" style={{ y: glowB, background: "radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 65%)" }} />
 
         <motion.div className="relative max-w-4xl mx-auto text-center" style={{ y: heroY, opacity: heroOpacity }}>
-          <motion.div variants={heroStagger} initial="hidden" animate="show">
-            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-1.5 mb-7" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
+          <motion.div data-still variants={heroStagger} initial="hidden" animate="show">
+            <motion.div data-still variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-1.5 mb-7" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
               <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#c9a84c" }} />
               <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>14-day free trial on every automation</span>
             </motion.div>
@@ -358,21 +361,21 @@ export default function AutomationsPage() {
                 { text: "running on autopilot", gold: true },
               ].map((l) => (
                 <span key={l.text} className="block overflow-hidden" style={{ paddingBottom: "0.14em", marginBottom: "-0.14em" }}>
-                  <motion.span className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>{l.text}</motion.span>
+                  <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>{l.text}</motion.span>
                 </span>
               ))}
             </h1>
-            <motion.p variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-10" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <motion.p data-still variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-10" style={{ color: "rgba(255,255,255,0.5)" }}>
               I set up smart automations that handle your follow-ups, review requests, and missed calls — automatically. No tech knowledge needed. You just get the results.
             </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
+            <motion.div data-still variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
               <Link href="/contact" className="group inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
                 Start Your 14-Day Free Trial
                 <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
               <a href="#automation-pricing" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Pricing</a>
             </motion.div>
-            <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+            <motion.div data-still variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
               {[{ value: "14 days", label: "Free trial" }, { value: "48hr", label: "Setup" }, { value: "Pays", label: "for itself" }, { value: "Zero", label: "effort from you" }].map((s) => (
                 <div key={s.label} className="py-4 px-3 text-center" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
                   <div className="font-black text-xl mb-0.5" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>{s.value}</div>
@@ -387,9 +390,9 @@ export default function AutomationsPage() {
       {/* What it does — scroll through the automations, the phone shows each one working */}
       <section className="pt-24 md:pt-32 pb-10 md:pb-0 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-6xl mx-auto">
-          <motion.div className="mb-4 md:mb-0" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>What I automate</motion.p>
-            <motion.h2 variants={blurUp} className="font-black text-white max-w-2xl" style={{ ...h2Style, lineHeight: 1.02 }}>See it working before you buy it</motion.h2>
+          <motion.div data-still className="mb-4 md:mb-0" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>What I automate</motion.p>
+            <motion.h2 data-still variants={blurUp} className="font-black text-white max-w-2xl" style={{ ...h2Style, lineHeight: 1.02 }}>See it working before you buy it</motion.h2>
           </motion.div>
 
           <div className="md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-16">
@@ -411,21 +414,21 @@ export default function AutomationsPage() {
       <section className="py-24 md:py-36 px-6 relative overflow-hidden" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(201,168,76,0.09) 0%, transparent 70%)" }} />
         <div className="relative max-w-5xl mx-auto">
-          <motion.div className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-5" style={{ color: "#c9a84c" }}>Free trial</motion.p>
+          <motion.div data-still className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-5" style={{ color: "#c9a84c" }}>Free trial</motion.p>
             <h2 className="font-black text-white overflow-hidden" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(40px,8vw,112px)", letterSpacing: "-0.05em", lineHeight: 0.98, paddingBottom: "0.12em" }}>
-              <motion.span className="block" variants={prefersReduced ? fadeUp : line}>
+              <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line}>
                 Try it free for <span className="whitespace-nowrap" style={{ color: "#c9a84c" }}>14 days.</span>
               </motion.span>
             </h2>
-            <motion.p variants={blurUp} className="mt-6 text-base md:text-lg leading-relaxed max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <motion.p data-still variants={blurUp} className="mt-6 text-base md:text-lg leading-relaxed max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.5)" }}>
               See what it does for your business before you pay for it. If it isn&apos;t earning its keep after 14 days, you walk away and pay nothing.
             </motion.p>
           </motion.div>
 
-          <motion.div className="grid md:grid-cols-3" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
+          <motion.div data-still className="grid md:grid-cols-3" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
             {trialPoints.map((t, i) => (
-              <motion.div key={t.n} variants={fadeUp} className="py-8 md:py-2 md:px-10 first:md:pl-0 last:md:pr-0" style={{ borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.08)" : "none" }}>
+              <motion.div data-still key={t.n} variants={fadeUp} className={`py-8 md:py-2 md:px-10 first:md:pl-0 last:md:pr-0 border-white/[0.08] ${i > 0 ? "max-md:border-t md:border-l" : ""}`}>
                 <p className="text-[11px] font-black tracking-[0.3em] mb-4" style={{ color: "#c9a84c" }}>{t.n}</p>
                 <h3 className="font-black text-white mb-2" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(20px,2.2vw,28px)", letterSpacing: "-0.035em" }}>{t.title}</h3>
                 <p className="text-sm md:text-[15px] leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>{t.body}</p>
@@ -433,7 +436,7 @@ export default function AutomationsPage() {
             ))}
           </motion.div>
 
-          <motion.div className="mt-14 text-center" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.7, ease }}>
+          <motion.div data-still className="mt-14 text-center" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.7, ease }}>
             <Link href="/contact" className="group inline-flex items-center gap-2.5 px-8 py-4 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
               Start Your 14-Day Free Trial
               <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -445,14 +448,15 @@ export default function AutomationsPage() {
       {/* How it works */}
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-3xl mx-auto">
-          <motion.div className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Process</motion.p>
-            <motion.h2 variants={blurUp} className="font-black text-white" style={h2Style}>Up and running in 48 hours</motion.h2>
+          <motion.div data-still className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Process</motion.p>
+            <motion.h2 data-still variants={blurUp} className="font-black text-white" style={h2Style}>Up and running in 48 hours</motion.h2>
           </motion.div>
           <div ref={processRef} className="relative">
             {/* Track + scroll-drawn gold line behind the step numbers */}
-            <div className="absolute top-5 bottom-5 w-px" style={{ left: 21.5, background: "rgba(255,255,255,0.1)" }}>
-              <motion.div className="w-full h-full origin-top" style={{ scaleY: prefersReduced ? 1 : processProgress, background: "#c9a84c" }} />
+            {/* Phones get a still gold fade down the track instead of the scroll-drawn line */}
+            <div className="absolute top-5 bottom-5 w-px bg-white/10 lite:bg-[linear-gradient(to_bottom,#c9a84c,rgba(201,168,76,0.08))]" style={{ left: 21.5 }}>
+              <motion.div className="w-full h-full origin-top lite:hidden" style={{ scaleY: prefersReduced ? 1 : processProgress, background: "#c9a84c" }} />
             </div>
             {steps.map((step, i) => (
               <ProcessStep key={step.n} step={step} index={i} total={steps.length} progress={processProgress} />
@@ -464,19 +468,19 @@ export default function AutomationsPage() {
       {/* Pricing */}
       <section id="automation-pricing" className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-5xl mx-auto">
-          <motion.div className="text-center mb-14" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Pricing</motion.p>
-            <motion.h2 variants={blurUp} className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-0.04em" }}>Simple, honest pricing</motion.h2>
-            <motion.p variants={blurUp} className="text-sm max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>One-off setup fee to get everything built and tested. Then a small monthly retainer so I keep it running smoothly.</motion.p>
-            <motion.div variants={blurUp} className="mt-6 inline-flex items-center gap-2.5 px-4 py-2" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
+          <motion.div data-still className="text-center mb-14" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Pricing</motion.p>
+            <motion.h2 data-still variants={blurUp} className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-0.04em" }}>Simple, honest pricing</motion.h2>
+            <motion.p data-still variants={blurUp} className="text-sm max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>One-off setup fee to get everything built and tested. Then a small monthly retainer so I keep it running smoothly.</motion.p>
+            <motion.div data-still variants={blurUp} className="mt-6 inline-flex items-center gap-2.5 px-4 py-2" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#c9a84c" }} />
               <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>Every automation starts with a 14-day free trial</span>
             </motion.div>
           </motion.div>
 
-          <motion.div className="grid md:grid-cols-2 gap-6 items-stretch" variants={cardsStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
+          <motion.div data-still className="grid md:grid-cols-2 gap-6 items-stretch" variants={cardsStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
             {/* Table */}
-            <motion.div variants={cardFade} className="flex flex-col" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <motion.div data-still variants={cardFade} className="flex flex-col" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}>
               <div className="px-6 py-5 flex flex-wrap items-start justify-between gap-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
                 <div>
                   <h3 className="font-black text-white text-lg" style={{ fontFamily: "var(--font-geist-sans)" }}>Individual Automations</h3>
@@ -490,7 +494,22 @@ export default function AutomationsPage() {
                   Start Free Trial →
                 </Link>
               </div>
-              <table className="w-full flex-1" style={{ tableLayout: "fixed" }}>
+              {/* Phones: one row per automation, price on the right */}
+              <ul className="sm:hidden flex-1">
+                {automations.map((a) => (
+                  <li key={a.title} className="px-6 py-5" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="text-[15px] font-semibold text-white leading-snug">{a.title}</span>
+                      <span className="flex-shrink-0 text-[15px] font-black whitespace-nowrap" style={{ color: "#c9a84c" }}>£{a.monthly}/mo</span>
+                    </div>
+                    <div className="mt-1.5 flex items-start justify-between gap-4">
+                      <p className="text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>{a.description}</p>
+                      <span className="flex-shrink-0 text-[12px] whitespace-nowrap" style={{ color: "rgba(255,255,255,0.4)" }}>+ £{a.setup} setup</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <table className="hidden sm:table w-full flex-1" style={{ tableLayout: "fixed" }}>
                 <thead>
                   <tr style={{ background: "rgba(255,255,255,0.03)" }}>
                     <th className="text-left px-6 py-3 text-[10px] font-black tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.3)" }}>Automation</th>
@@ -498,9 +517,9 @@ export default function AutomationsPage() {
                     <th className="text-center px-4 py-3 text-[10px] font-black tracking-widest uppercase w-[84px] sm:w-24" style={{ color: "rgba(255,255,255,0.3)" }}>Monthly</th>
                   </tr>
                 </thead>
-                <motion.tbody variants={rowStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
+                <motion.tbody data-still variants={rowStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
                   {automations.map((a, i) => (
-                    <motion.tr key={a.title} variants={rowItem} className="transition-colors duration-200 hover:bg-white/[0.025]" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                    <motion.tr data-still key={a.title} variants={rowItem} className="transition-colors duration-200 hover:bg-white/[0.025]" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
                       <td className="px-6 py-4 align-top">
                         <div className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.7)" }}>{a.title}</div>
                         <p className="text-xs mt-1 leading-snug" style={{ color: "rgba(255,255,255,0.35)" }}>{a.description}</p>
@@ -514,7 +533,7 @@ export default function AutomationsPage() {
             </motion.div>
 
             {/* Bundle */}
-            <motion.div variants={cardFade} className="p-7 flex flex-col" style={{ background: "#0f0f0f", border: "1px solid rgba(201,168,76,0.4)", boxShadow: "0 8px 40px rgba(201,168,76,0.1)" }}>
+            <motion.div data-still variants={cardFade} className="p-7 flex flex-col" style={{ background: "#0f0f0f", border: "1px solid rgba(201,168,76,0.4)", boxShadow: "0 8px 40px rgba(201,168,76,0.1)" }}>
               <div className="h-px w-full mb-5" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />
               <span className="text-[9px] font-black tracking-[0.25em] uppercase px-2.5 py-1 self-start mb-4" style={{ background: "rgba(201,168,76,0.12)", border: "1px solid rgba(201,168,76,0.3)", color: "#c9a84c" }}>Bundle Deal</span>
               <h3 className="font-black text-white text-xl mb-4" style={{ fontFamily: "var(--font-geist-sans)" }}>Full Automation Bundle</h3>
@@ -547,11 +566,11 @@ export default function AutomationsPage() {
       {/* FAQ */}
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-2xl mx-auto">
-          <motion.div className="text-center mb-12" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>FAQs</motion.p>
-            <motion.h2 variants={blurUp} className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(24px,4vw,44px)", letterSpacing: "-0.04em" }}>Common questions</motion.h2>
+          <motion.div data-still className="text-center mb-12" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
+            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>FAQs</motion.p>
+            <motion.h2 data-still variants={blurUp} className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(24px,4vw,44px)", letterSpacing: "-0.04em" }}>Common questions</motion.h2>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease }}>
+          <motion.div data-still initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease }}>
             <FAQ />
           </motion.div>
         </div>

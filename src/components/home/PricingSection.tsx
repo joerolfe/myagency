@@ -128,7 +128,8 @@ function PkgCard({ pkg, href }: { pkg: Pkg; href: string }) {
             ? "transform 0.08s ease, box-shadow 0.08s ease"
             : "transform 0.6s cubic-bezier(0.23,1,0.32,1), box-shadow 0.5s ease",
           transformStyle: "preserve-3d",
-          willChange: "transform",
+          // Only while tilting: a permanent layer per card is wasted memory on phones.
+          willChange: tilt.on ? "transform" : "auto",
         }}
       >
         {/* Shine */}
@@ -236,36 +237,50 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(1);
 
+  // Scroll position that puts card i in the middle of the strip. The strip is
+  // position: relative, so each card's offsetLeft is measured from the strip itself.
+  const centreOf = (i: number) => {
+    const el = ref.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (!el || !card) return 0;
+    return card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2;
+  };
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    // Scroll to centre the middle card on mount
-    const card = el.children[1] as HTMLElement;
-    if (card) {
-      el.scrollLeft = card.offsetLeft - (el.offsetWidth - card.offsetWidth) / 2;
-    }
+    // Open on the middle card (the featured one), with a sliver of each neighbour showing.
+    el.scrollLeft = centreOf(1);
 
-    // Update active dot on scroll
+    // The active dot follows whichever card is nearest the middle.
+    let frame = 0;
     const onScroll = () => {
-      const cardWidth = (el.children[0] as HTMLElement)?.offsetWidth ?? 0;
-      const gap = 16;
-      const index = Math.round(el.scrollLeft / (cardWidth + gap));
-      setActive(Math.min(Math.max(index, 0), items.length - 1));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        let best = 0;
+        for (let i = 0; i < items.length; i++) {
+          if (Math.abs(centreOf(i) - el.scrollLeft) < Math.abs(centreOf(best) - el.scrollLeft)) best = i;
+        }
+        setActive(best);
+      });
     };
     el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+    };
   }, [items.length]);
 
   return (
     <div className="md:hidden">
       <div
         ref={ref}
-        className="-mx-6 flex gap-4 overflow-x-auto pb-4 pl-6 pr-6"
-        style={{ scrollbarWidth: "none", scrollSnapType: "x mandatory" }}
+        className="relative -mx-6 flex gap-3 overflow-x-auto px-6 pt-2 pb-4 scrollbar-hide"
+        style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
         {items.map((pkg) => (
-          <div key={pkg.name} className="flex-shrink-0 w-[78vw]" style={{ scrollSnapAlign: "center" }}>
+          <div key={pkg.name} className="flex-shrink-0 w-[80vw] max-w-[330px]" style={{ scrollSnapAlign: "center" }}>
             <PkgCard pkg={pkg} href={href} />
           </div>
         ))}
@@ -277,16 +292,11 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
           <button
             key={i}
             aria-label={`Show ${item.name}`}
-            onClick={() => {
-              const el = ref.current;
-              if (!el) return;
-              const card = el.children[i] as HTMLElement;
-              el.scrollTo({ left: card.offsetLeft - (el.offsetWidth - card.offsetWidth) / 2, behavior: "smooth" });
-            }}
+            onClick={() => ref.current?.scrollTo({ left: centreOf(i), behavior: "smooth" })}
             className="px-1 py-3.5"
           >
             <span
-              className="block h-1.5 rounded-full transition-all duration-300"
+              className="block h-1.5 rounded-full transition-[width,background-color] duration-300"
               style={{
                 width: active === i ? 24 : 6,
                 background: active === i ? "#c9a84c" : "rgba(255,255,255,0.2)",
@@ -301,15 +311,15 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
 
 function SectionHeader({ label, title }: { label: string; title: string }) {
   return (
-    <motion.div
-      className="mb-10"
+    <motion.div data-still
+      className="mb-8 md:mb-10"
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
     >
-      <motion.p variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>{label}</motion.p>
-      <motion.h2
+      <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>{label}</motion.p>
+      <motion.h2 data-still
         variants={blurUp}
         className="font-black text-white leading-none"
         style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(32px, 5vw, 60px)", letterSpacing: "-0.04em" }}
@@ -322,17 +332,17 @@ function SectionHeader({ label, title }: { label: string; title: string }) {
 
 export default function PricingSection() {
   return (
-    <section id="pricing" className="py-28 md:py-36" style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+    <section id="pricing" className="py-20 md:py-36" style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
       <div className="max-w-6xl mx-auto px-6 md:px-8">
 
         {/* ── Website packages ── */}
-        <div className="mb-24">
+        <div className="mb-20 md:mb-24">
           <SectionHeader label="Packages" title="Website Design" />
 
           <MobileCarousel items={websitePackages} href="/services" />
 
           {/* Desktop grid */}
-          <motion.div
+          <motion.div data-still
             className="hidden md:grid md:grid-cols-3 gap-4"
             variants={cardStagger}
             initial="hidden"
@@ -340,13 +350,13 @@ export default function PricingSection() {
             viewport={{ once: true, margin: "-60px" }}
           >
             {websitePackages.map((pkg) => (
-              <motion.div key={pkg.name} variants={cardIn}>
+              <motion.div data-still key={pkg.name} variants={cardIn}>
                 <PkgCard pkg={pkg} href="/services" />
               </motion.div>
             ))}
           </motion.div>
-          <motion.div
-            className="mt-8 flex justify-end"
+          <motion.div data-still
+            className="mt-6 md:mt-8 flex justify-center md:justify-end"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -366,7 +376,7 @@ export default function PricingSection() {
           <MobileCarousel items={automationPackages} href="/automations" />
 
           {/* Desktop grid */}
-          <motion.div
+          <motion.div data-still
             className="hidden md:grid md:grid-cols-[1fr_1.12fr_1fr] gap-4 items-center"
             variants={cardStagger}
             initial="hidden"
@@ -374,13 +384,13 @@ export default function PricingSection() {
             viewport={{ once: true, margin: "-60px" }}
           >
             {automationPackages.map((pkg) => (
-              <motion.div key={pkg.name} variants={cardIn}>
+              <motion.div data-still key={pkg.name} variants={cardIn}>
                 <PkgCard pkg={pkg} href="/automations" />
               </motion.div>
             ))}
           </motion.div>
-          <motion.div
-            className="mt-8 flex justify-end"
+          <motion.div data-still
+            className="mt-6 md:mt-8 flex justify-center md:justify-end"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-40px" }}

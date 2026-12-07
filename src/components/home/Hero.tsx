@@ -92,8 +92,9 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative"
-      style={{ height: still ? "100svh" : "175svh", background: "#0a0a0a" }}
+      // Height comes from CSS so phones get the one-screen hero before any script runs.
+      className="relative h-[175svh] lite:h-[100svh]"
+      style={{ height: reduceMotion ? "100svh" : undefined, background: "#0a0a0a" }}
     >
       <div className="sticky top-0 overflow-hidden" style={{ height: "100svh" }}>
         {/* Soft gold pool of light behind the device */}
@@ -228,8 +229,8 @@ export default function Hero() {
         className="relative z-10 text-center px-6 max-w-6xl mx-auto w-full"
       >
         {/* Load-in wrapper: staggered fade + slide up */}
-        <motion.div variants={staggerContainer} initial="hidden" animate="show">
-          <motion.p
+        <motion.div data-still variants={staggerContainer} initial="hidden" animate="show">
+          <motion.p data-still
             variants={item}
             className="text-[11px] font-bold tracking-[0.35em] uppercase mb-4"
             style={{ color: "#c9a84c" }}
@@ -237,7 +238,7 @@ export default function Hero() {
             Web Design &amp; AI Automations
           </motion.p>
 
-          <motion.h1
+          <motion.h1 data-still
             variants={item}
             className="font-black text-white leading-none mb-4"
             style={{
@@ -253,7 +254,7 @@ export default function Hero() {
             <span style={{ color: "#c9a84c" }}>business.</span>
           </motion.h1>
 
-          <motion.p
+          <motion.p data-still
             variants={item}
             className="text-sm md:text-base max-w-xl mx-auto mb-6 leading-relaxed"
             style={{ color: "#a0a0a0" }}
@@ -262,7 +263,7 @@ export default function Hero() {
             ready to dominate their area.
           </motion.p>
 
-          <motion.div variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <motion.div data-still variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href="#work"
               onClick={(e) => { e.preventDefault(); document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" }); }}

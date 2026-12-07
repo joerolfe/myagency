@@ -117,6 +117,7 @@ export default function HomeNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
   const [navHidden, setNavHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -134,6 +135,7 @@ export default function HomeNav() {
     const update = () => {
       const currentY = window.scrollY;
       const diff = currentY - lastY;
+      setScrolled(currentY > TOP_OFFSET);
 
       if (currentY <= TOP_OFFSET) {
         setNavHidden(false);
@@ -228,7 +230,13 @@ export default function HomeNav() {
     <>
       {/* Top nav bar */}
       <nav
-        className="fixed top-0 left-0 right-0 z-[1000] flex items-center justify-between px-6 md:px-8 py-5"
+        className={`fixed top-0 left-0 right-0 z-[1000] flex items-center justify-between px-6 md:px-8 py-5 max-md:transition-[padding,background-color,border-color] max-md:border-b ${
+          // Phones: once scrolled, the bar sits on a solid backing so it never collides with
+          // the page beneath (solid rather than blurred: backdrop blur is costly on older phones).
+          scrolled && !menuOpen
+            ? "max-md:py-3 max-md:bg-[#0a0a0a] max-md:border-white/[0.07]"
+            : "max-md:border-transparent"
+        }`}
         style={{
           transform: navBarHidden ? "translateY(-100%)" : "translateY(0)",
           opacity: navBarHidden ? 0 : 1,

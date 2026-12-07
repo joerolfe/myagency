@@ -96,17 +96,17 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 /** Section heading whose line rises out from behind a mask as it scrolls into view. */
 function RevealHeading({ eyebrow, children }: { eyebrow: string; children: string }) {
   return (
-    <motion.div
+    <motion.div data-still
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
     >
-      <motion.div variants={fadeUp}>
+      <motion.div data-still variants={fadeUp}>
         <Eyebrow>{eyebrow}</Eyebrow>
       </motion.div>
       <h2 className="font-black text-white leading-none overflow-hidden" style={{ ...headingStyle, paddingBottom: "0.14em" }}>
-        <motion.span className="block" variants={line}>
+        <motion.span data-still className="block" variants={line}>
           {children}
         </motion.span>
       </h2>
@@ -118,7 +118,7 @@ function RevealHeading({ eyebrow, children }: { eyebrow: string; children: strin
 function FillWord({ children, progress, from, to }: { children: string; progress: MotionValue<number>; from: number; to: number }) {
   const opacity = useTransform(progress, (p) => 0.16 + 0.84 * clamp01((p - from) / (to - from)));
   return (
-    <motion.span className="inline-block" style={{ opacity, marginRight: "0.24em" }}>
+    <motion.span data-still className="inline-block" style={{ opacity, marginRight: "0.24em" }}>
       {children}
     </motion.span>
   );
@@ -128,14 +128,16 @@ function FillWord({ children, progress, from, to }: { children: string; progress
 function StoryParagraph({ children }: { children: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduceMotion = useReducedMotion();
+  const lite = useIsMobile();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.5"] });
   const opacity = useTransform(scrollYProgress, (p) => (reduceMotion ? 1 : 0.18 + 0.82 * clamp01(p)));
   const y = useTransform(scrollYProgress, (p) => (reduceMotion ? 0 : 18 * (1 - clamp01(p))));
   return (
     <motion.p
       ref={ref}
+      data-still
       className="text-[16px] md:text-[18px] leading-relaxed"
-      style={{ color: "rgba(255,255,255,0.72)", opacity, y }}
+      style={lite ? { color: "rgba(255,255,255,0.72)" } : { color: "rgba(255,255,255,0.72)", opacity, y }}
     >
       {children}
     </motion.p>
@@ -163,15 +165,16 @@ function ValueCard({
   const dim = useTransform(progress, (p) => (reduceMotion ? 0 : Math.min(0.55, 0.22 * covered(p))));
 
   return (
-    <div className="sticky" style={{ top: `calc(96px + ${index * 18}px)` }}>
+    // Phones get a plain list: no pinning, no stacking.
+    <div className="md:sticky lite:static" style={{ top: `calc(96px + ${index * 18}px)` }}>
       <motion.div
-        className="relative overflow-hidden p-7 md:p-12 mb-6 md:mb-8 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-10 md:items-start"
+        data-still
+        className="relative overflow-hidden p-7 md:p-12 mb-4 md:mb-8 md:min-h-[clamp(220px,30vh,300px)] md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-10 md:items-start"
         style={{
-          scale,
+          scale: lite ? 1 : scale,
           transformOrigin: "50% 0%",
           background: "#111",
           border: "1px solid rgba(255,255,255,0.09)",
-          minHeight: "clamp(220px, 30vh, 300px)",
           boxShadow: lite ? "none" : "0 -24px 60px rgba(0,0,0,0.55)",
         }}
       >
@@ -198,7 +201,7 @@ function ValueCard({
           </p>
         </div>
         {/* Darkens as later cards stack on top */}
-        <motion.div className="absolute inset-0 pointer-events-none" style={{ background: "#0a0a0a", opacity: dim }} />
+        <motion.div className="absolute inset-0 pointer-events-none lite:hidden" style={{ background: "#0a0a0a", opacity: dim }} />
       </motion.div>
     </div>
   );
@@ -273,7 +276,7 @@ export default function AboutPage() {
         />
 
         <div className="max-w-6xl mx-auto w-full relative">
-          <motion.div
+          <motion.div data-still
             variants={heroStagger}
             initial="hidden"
             animate="show"
@@ -281,7 +284,7 @@ export default function AboutPage() {
           >
             {/* Left — text */}
             <motion.div style={{ y: textY, opacity: textOpacity }}>
-              <motion.div variants={fadeUp}>
+              <motion.div data-still variants={fadeUp}>
                 <p className="text-[10px] font-black tracking-[0.4em] uppercase mb-6" style={{ color: "#c9a84c" }}>
                   About
                 </p>
@@ -296,17 +299,17 @@ export default function AboutPage() {
                   { text: "just quality conversion.", gold: false },
                 ].map((l) => (
                   <span key={l.text} className="block overflow-hidden" style={{ paddingBottom: "0.14em", marginBottom: "-0.14em" }}>
-                    <motion.span className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>
+                    <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line} style={l.gold ? { color: "#c9a84c" } : undefined}>
                       {l.text}
                     </motion.span>
                   </span>
                 ))}
               </h1>
-              <motion.p variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-md" style={{ color: "rgba(255,255,255,0.45)" }}>
+              <motion.p data-still variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-md" style={{ color: "rgba(255,255,255,0.45)" }}>
                 Based near Burton upon Trent, working with businesses across the UK. Helping local tradespeople and small businesses get online, get found, and get more customers — without the agency price tag.
               </motion.p>
 
-              <motion.div variants={fadeUp} className="mt-8 flex items-center gap-5">
+              <motion.div data-still variants={fadeUp} className="mt-8 flex items-center gap-5">
                 <Link
                   href="/contact"
                   className="group inline-flex items-center gap-2.5 px-6 py-3.5 text-[12px] font-black tracking-wide transition-[filter] duration-300 hover:brightness-110"
@@ -372,7 +375,7 @@ export default function AboutPage() {
 
       {/* ── Stats ── */}
       <section className="px-6 relative">
-        <motion.div
+        <motion.div data-still
           className="absolute top-0 left-0 right-0 h-px origin-left"
           style={{ background: "rgba(255,255,255,0.1)" }}
           initial={{ scaleX: 0 }}
@@ -382,17 +385,18 @@ export default function AboutPage() {
         />
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4">
           {stats.map((s, i) => (
-            <motion.div
+            <motion.div data-still
               key={s.label}
-              className="relative py-12 md:py-16 px-2 md:px-8 first:pl-0"
+              // Phones: a tidy 2×2 — left column flush, a rule between the rows.
+              className={`relative py-9 md:py-16 pl-5 md:px-8 first:pl-0 ${i % 2 === 0 ? "max-md:pl-0" : ""} ${i >= 2 ? "max-md:border-t max-md:border-white/[0.07]" : ""}`}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.8, delay: i * 0.1, ease }}
             >
               {i > 0 && (
-                <motion.span
-                  className={`absolute left-0 top-10 bottom-10 w-px origin-top ${i === 2 ? "hidden md:block" : ""}`}
+                <motion.span data-still
+                  className={`absolute left-0 top-8 bottom-8 md:top-10 md:bottom-10 w-px origin-top ${i === 2 ? "hidden md:block" : ""}`}
                   style={{ background: "rgba(255,255,255,0.08)" }}
                   initial={{ scaleY: 0 }}
                   whileInView={{ scaleY: 1 }}
@@ -406,7 +410,7 @@ export default function AboutPage() {
               >
                 <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} duration={1600} />
               </p>
-              <p className="text-[12px] leading-snug" style={{ color: "rgba(255,255,255,0.4)" }}>{s.label}</p>
+              <p className="text-[12px] leading-snug pr-2" style={{ color: "rgba(255,255,255,0.4)" }}>{s.label}</p>
             </motion.div>
           ))}
         </div>
@@ -461,10 +465,29 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 md:gap-4">
+        <div className="flex flex-col gap-2 md:gap-4 lite:hidden">
           <SkillRow progress={skillsProgress} direction={1} offset={0} />
           <SkillRow progress={skillsProgress} direction={-1} offset={4} />
         </div>
+
+        {/* Phones: the same skills, laid out still */}
+        <ul className="hidden lite:flex flex-wrap gap-2.5 px-6 max-w-6xl mx-auto">
+          {skills.map((s, i) => (
+            <li
+              key={s}
+              className="px-4 py-2.5 text-[14px] font-semibold"
+              style={{
+                fontFamily: "var(--font-geist-sans), sans-serif",
+                letterSpacing: "-0.01em",
+                color: i % 3 === 0 ? "#c9a84c" : "rgba(255,255,255,0.85)",
+                background: i % 3 === 0 ? "rgba(201,168,76,0.08)" : "rgba(255,255,255,0.03)",
+                border: `1px solid ${i % 3 === 0 ? "rgba(201,168,76,0.3)" : "rgba(255,255,255,0.1)"}`,
+              }}
+            >
+              {s}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <HomeFooter />

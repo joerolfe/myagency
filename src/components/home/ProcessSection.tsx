@@ -122,6 +122,9 @@ function StepRow({
   const prefersReduced = useReducedMotion();
   const lite = useIsMobile();
   const reduceMotion = prefersReduced || lite;
+  // Phones show the whole timeline as finished, rather than tracking the scroll.
+  const reached = lite || isReached;
+  const current = !lite && isCurrent;
 
   // "Current" = the step sitting across the vertical centre of the viewport.
   const atCentre = useInView(ref, { margin: "-50% 0px -50% 0px" });
@@ -141,15 +144,15 @@ function StepRow({
       <span
         className="absolute left-0 top-[5px] block w-[9px] h-[9px] rounded-full transition-all duration-500"
         style={{
-          background: isReached ? "#c9a84c" : "#0a0a0a",
-          border: `1px solid ${isReached ? "#c9a84c" : "rgba(255,255,255,0.25)"}`,
-          boxShadow: isCurrent ? "0 0 0 5px rgba(201,168,76,0.14), 0 0 18px rgba(201,168,76,0.5)" : "none",
+          background: reached ? "#c9a84c" : "#0a0a0a",
+          border: `1px solid ${reached ? "#c9a84c" : "rgba(255,255,255,0.25)"}`,
+          boxShadow: current ? "0 0 0 5px rgba(201,168,76,0.14), 0 0 18px rgba(201,168,76,0.5)" : "none",
         }}
       />
 
-      <motion.div animate={{ opacity: isCurrent || lite ? 1 : 0.38 }} transition={{ duration: 0.6, ease }}>
+      <motion.div data-still animate={{ opacity: isCurrent || lite ? 1 : 0.38 }} transition={{ duration: 0.6, ease }}>
         {/* Number + tag */}
-        <motion.div
+        <motion.div data-still
           className="flex items-center gap-4 mb-4"
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -178,7 +181,7 @@ function StepRow({
             paddingBottom: "0.12em",
           }}
         >
-          <motion.span
+          <motion.span data-still
             className="block"
             initial={prefersReduced ? { opacity: 0 } : { y: "110%" }}
             whileInView={prefersReduced ? { opacity: 1 } : { y: 0 }}
@@ -189,7 +192,7 @@ function StepRow({
           </motion.span>
         </h3>
 
-        <motion.p
+        <motion.p data-still
           className="mt-3 text-[15px] md:text-base leading-relaxed max-w-lg"
           style={{ color: "rgba(255,255,255,0.55)" }}
           initial={{ opacity: 0, y: 16 }}
@@ -201,7 +204,7 @@ function StepRow({
         </motion.p>
 
         {/* Photo: wipes open from the top, with the image drifting inside */}
-        <motion.button
+        <motion.button data-still
           type="button"
           onClick={onOpen}
           aria-label={`${step.title} — see what's included`}
@@ -218,7 +221,7 @@ function StepRow({
             alt=""
             loading="lazy"
             className="absolute left-0 w-full object-cover transition-[filter] duration-700 group-hover:brightness-110"
-            style={{ top: "-10%", height: "120%", y: imgY }}
+            style={{ top: "-10%", height: "120%", y: lite ? 0 : imgY }}
           />
           <div
             className="absolute inset-0"
@@ -262,29 +265,29 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="py-24 md:py-36"
+      className="py-20 md:py-36"
       style={{ background: "#0a0a0a", borderTop: "1px solid rgba(255,255,255,0.06)", overflowX: "clip" }}
     >
       <div className="px-6 max-w-7xl mx-auto md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 lg:gap-24">
         {/* Left: heading + live step counter, pinned while the steps scroll past */}
         <div className="md:sticky md:top-28 md:self-start mb-14 md:mb-0">
-          <motion.div
+          <motion.div data-still
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
           >
-            <motion.p variants={blurUp} className="text-[11px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>
+            <motion.p data-still variants={blurUp} className="text-[11px] font-black tracking-[0.4em] uppercase mb-3" style={{ color: "#c9a84c" }}>
               The Process
             </motion.p>
-            <motion.h2
+            <motion.h2 data-still
               variants={blurUp}
               className="font-black text-white leading-none"
               style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(32px, 5vw, 64px)", letterSpacing: "-0.04em" }}
             >
               How it works
             </motion.h2>
-            <motion.p variants={blurUp} className="mt-5 text-sm md:text-base max-w-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <motion.p data-still variants={blurUp} className="mt-5 text-sm md:text-base max-w-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>
               From first contact to a live website — handled end to end, no tech knowledge required.
             </motion.p>
           </motion.div>
@@ -352,8 +355,9 @@ export default function ProcessSection() {
 
         {/* Right: the timeline */}
         <div ref={listRef} className="relative">
-          <div className="absolute left-[4px] top-2 bottom-0 w-px" style={{ background: "rgba(255,255,255,0.1)" }}>
-            <motion.div className="w-full h-full origin-top" style={{ scaleY: lineScale, background: "#c9a84c" }} />
+          {/* Track + scroll-drawn gold line. Phones get a still gold fade down the track instead. */}
+          <div className="absolute left-[4px] top-2 bottom-0 w-px bg-white/10 lite:bg-[linear-gradient(to_bottom,#c9a84c,rgba(201,168,76,0.06))]">
+            <motion.div className="w-full h-full origin-top lite:hidden" style={{ scaleY: lineScale, background: "#c9a84c" }} />
           </div>
 
           {steps.map((step, i) => (
@@ -371,7 +375,7 @@ export default function ProcessSection() {
       </div>
 
       {/* Zero risk callout */}
-      <motion.div
+      <motion.div data-still
         className="mx-6 xl:mx-auto max-w-7xl mt-16 md:mt-24 p-6 md:p-7 flex gap-4 items-start"
         style={{ background: "#111", border: "1px solid rgba(255,255,255,0.07)" }}
         initial={{ opacity: 0, y: 24 }}
@@ -493,13 +497,13 @@ export default function ProcessSection() {
                       </span>
                     </div>
                   </div>
-                  <motion.div
+                  <motion.div data-still
                     className="flex flex-col flex-1 p-7 md:p-10 overflow-y-auto"
                     initial="hidden"
                     animate="show"
                     variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
                   >
-                    <motion.div
+                    <motion.div data-still
                       className="flex items-start justify-between mb-6"
                       variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease } } }}
                     >
@@ -511,7 +515,7 @@ export default function ProcessSection() {
                       </button>
                     </motion.div>
 
-                    <motion.p
+                    <motion.p data-still
                       className="text-[13px] leading-relaxed mb-8"
                       style={{ color: "rgba(255,255,255,0.5)" }}
                       variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.42, ease } } }}
@@ -519,7 +523,7 @@ export default function ProcessSection() {
                       {steps[active].longDesc}
                     </motion.p>
 
-                    <motion.p
+                    <motion.p data-still
                       className="text-[9px] font-black tracking-[0.35em] uppercase mb-5"
                       style={{ color: "rgba(201,168,76,0.5)" }}
                       variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease } } }}
@@ -529,7 +533,7 @@ export default function ProcessSection() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                       {steps[active].details.map((d) => (
-                        <motion.div
+                        <motion.div data-still
                           key={d.title}
                           className="p-4"
                           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
@@ -544,7 +548,7 @@ export default function ProcessSection() {
                       ))}
                     </div>
 
-                    <motion.a
+                    <motion.a data-still
                       href="/contact"
                       className="mt-auto flex items-center justify-between px-6 py-4 text-[13px] font-black tracking-wide group"
                       style={{ background: "#c9a84c", color: "#0a0a0a" }}
