@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { card, introUrl } from "@/lib/card";
+import { qrSvg } from "@/lib/qr";
 
 export const metadata: Metadata = {
   title: `${card.name} — Digital Business Card`,
@@ -57,12 +57,7 @@ function Action({ href, label, sub, children, external, wide }: { href: string; 
 
 export default async function CardPage() {
   // Drawn at build time, straight into the page: no request, sharp at any size.
-  const qrSvg = await QRCode.toString(introUrl, {
-    type: "svg",
-    errorCorrectionLevel: "M",
-    margin: 0,
-    color: { dark: "#0a0a0a", light: "#ffffff" },
-  });
+  const qr = await qrSvg({ margin: 0 });
   const domain = card.website.replace(/^https?:\/\//, "");
 
   return (
@@ -151,7 +146,7 @@ export default async function CardPage() {
             style={{ borderRadius: 14 }}
             role="img"
             aria-label={`QR code for ${introUrl}`}
-            dangerouslySetInnerHTML={{ __html: qrSvg }}
+            dangerouslySetInnerHTML={{ __html: qr }}
           />
           <div className="min-w-0">
             <p className="font-black text-white text-[15px] leading-tight" style={{ fontFamily: "var(--font-geist-sans), sans-serif", letterSpacing: "-0.02em" }}>
