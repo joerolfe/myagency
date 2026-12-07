@@ -25,12 +25,35 @@ export default function IntroPage() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.play().catch(() => setBlocked(true));
+    // Try with sound first. Browsers allow that only once the visitor has tapped something
+    // (e.g. "Play intro" on the card); straight from a QR scan they refuse, so fall back to
+    // muted, and failing that wait for a tap.
+    video.muted = false;
+    video
+      .play()
+      .then(() => setMuted(false))
+      .catch(() => {
+        video.muted = true;
+        video.play().catch(() => setBlocked(true));
+      });
   }, []);
 
+  // Tapping play is a gesture, so this time it can start with sound.
   const play = () => {
+    const video = videoRef.current;
+    if (!video) return;
     setBlocked(false);
-    videoRef.current?.play().catch(goToSite);
+    video.muted = false;
+    setMuted(false);
+    video.play().catch(goToSite);
+  };
+
+  // While muted, a tap anywhere on the video turns the sound on.
+  const unmute = () => {
+    const video = videoRef.current;
+    if (!video || !video.muted) return;
+    video.muted = false;
+    setMuted(false);
   };
 
   const toggleSound = () => {
@@ -49,6 +72,7 @@ export default function IntroPage() {
         muted
         playsInline
         preload="auto"
+        onClick={unmute}
         onEnded={goToSite}
         onError={goToSite}
         onTimeUpdate={(e) => {
