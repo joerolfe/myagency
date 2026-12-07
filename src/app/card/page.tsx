@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { card, introUrl } from "@/lib/card";
+import { card } from "@/lib/card";
 import { qrSvg } from "@/lib/qr";
 
 export const metadata: Metadata = {
@@ -141,21 +141,36 @@ export default async function CardPage() {
           className="mt-5 p-5 flex items-center gap-5"
           style={{ borderRadius: 22, background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}
         >
-          <div
-            className="flex-shrink-0 w-[116px] h-[116px] p-3 bg-white [&>svg]:w-full [&>svg]:h-full"
+          {/* Tappable too: someone viewing this card on their phone can't scan their own screen */}
+          <Link
+            href="/intro"
+            aria-label="Play the intro video"
+            className="group relative flex-shrink-0 w-[116px] h-[116px] p-3 bg-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
             style={{ borderRadius: 14 }}
-            role="img"
-            aria-label={`QR code for ${introUrl}`}
-            dangerouslySetInnerHTML={{ __html: qr }}
-          />
+          >
+            <span
+              className="block w-full h-full [&>svg]:w-full [&>svg]:h-full"
+              aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+            <span className="absolute inset-0 rounded-[14px] ring-2 ring-[#c9a84c]/0 transition-[box-shadow] duration-200 group-hover:ring-[#c9a84c]/70" />
+          </Link>
           <div className="min-w-0">
             <p className="font-black text-white text-[15px] leading-tight" style={{ fontFamily: "var(--font-geist-sans), sans-serif", letterSpacing: "-0.02em" }}>
-              Scan to see what I build
+              Scan or tap play to see what I build
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>
               Plays a short intro, then opens the site.
             </p>
-            <div className="mt-3 flex items-center gap-4 text-[10px] font-black tracking-[0.18em] uppercase">
+            <Link
+              href="/intro"
+              className="mt-3 inline-flex items-center gap-2 px-3.5 py-2 text-[11px] font-black tracking-[0.14em] uppercase"
+              style={{ background: "#c9a84c", color: "#0a0a0a", borderRadius: 999 }}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+              Play intro
+            </Link>
+            <div className="mt-3.5 flex items-center gap-4 text-[10px] font-black tracking-[0.18em] uppercase">
               <a href="/card/qr.png" download="rolfe-qr.png" style={{ color: "#c9a84c" }}>Save PNG</a>
               <a href="/card/qr.svg" download="rolfe-qr.svg" style={{ color: "rgba(255,255,255,0.5)" }}>Print SVG</a>
             </div>
