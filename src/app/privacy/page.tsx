@@ -15,11 +15,11 @@ const sections = [
   },
   {
     title: "What data we collect",
-    body: "When you submit the contact form on this website, we collect the following information: your name, business name, email address, phone number (optional), and the content of your message. We do not collect any other personal data through this website.",
+    body: "When you submit the contact form on this website, we collect the following information: your name, business name, email address, phone number (optional), the content of your message, and a referral code if you were referred by someone. If you join our referral scheme, we collect your name, email address and phone number (optional) so we can link referrals to you and pay your commission. We do not collect any other personal data through this website.",
   },
   {
     title: "How we use your data",
-    body: "The information you submit through our contact form is used solely to respond to your enquiry and provide you with the web design services you have requested. We will never sell, share, or pass your data to any third party for marketing purposes.",
+    body: "The information you submit through our contact form is used solely to respond to your enquiry and provide you with the web design services you have requested. Referral scheme details are used only to run the scheme: matching referrals to you, contacting you about them and paying commission. We will never sell, share, or pass your data to any third party for marketing purposes.",
   },
   {
     title: "How long we keep your data",
@@ -31,7 +31,7 @@ const sections = [
   },
   {
     title: "Cookies",
-    body: "This website does not use cookies for tracking or marketing. Google Fonts may set a cookie as part of its service. No persistent first-party cookies are set by this website.",
+    body: "This website does not use cookies for tracking or marketing. Google Fonts may set a cookie as part of its service. No persistent first-party cookies are set by this website. If you arrive through a referral link, the referral code is stored in your browser's local storage for up to 90 days so it can be included if you contact us; if you join the referral scheme, your referral link is stored there too so you can find it again. You can clear these at any time by clearing your browser's site data.",
   },
   {
     title: "Your rights",

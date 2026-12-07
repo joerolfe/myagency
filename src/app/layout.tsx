@@ -6,6 +6,7 @@ import "./globals.css";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import RotatePrompt from "@/components/RotatePrompt";
 import LenisProvider from "@/components/LenisProvider";
+import ReferralCapture from "@/components/ReferralCapture";
 import { siteUrl, siteName } from "@/lib/config";
 
 const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
@@ -120,6 +121,7 @@ export default function RootLayout({
           {children}
           <WhatsAppButton />
           <RotatePrompt />
+          <ReferralCapture />
         </LenisProvider>
       </body>
     </html>

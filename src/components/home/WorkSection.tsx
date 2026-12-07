@@ -225,16 +225,6 @@ export default function WorkSection() {
           ))}
         </div>
 
-        <a
-          href={sites[active].iframe}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 mx-auto flex w-fit items-center gap-2 text-[11px] font-black tracking-[0.18em] uppercase"
-          style={{ color: "rgba(255,255,255,0.55)" }}
-        >
-          Open the live demo
-          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </a>
       </div>
 
       {/* ── Desktop: carousel stage ── */}

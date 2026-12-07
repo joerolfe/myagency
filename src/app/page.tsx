@@ -7,6 +7,7 @@ import PricingSection from "@/components/home/PricingSection";
 import StatsSection from "@/components/home/StatsSection";
 import WorkSection from "@/components/home/WorkSection";
 import ProcessSection from "@/components/home/ProcessSection";
+import ReferralBand from "@/components/home/ReferralBand";
 import HomeFooter from "@/components/home/HomeFooter";
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
       <PricingSection />
       <StatsSection />
       <ProcessSection />
+      <ReferralBand />
       <HomeFooter />
     </main>
   );

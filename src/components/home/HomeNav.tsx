@@ -67,6 +67,7 @@ const menuLinks = [
   { label: "Automations", href: "/automations" },
   { label: "Portfolio", href: "/#work" },
   { label: "About", href: "/about" },
+  { label: "Refer & Earn", href: "/referrals" },
   { label: "Contact", href: "/contact" },
 ];
 

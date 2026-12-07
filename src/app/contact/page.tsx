@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
+import { normaliseCode, readVisitorCode } from "@/lib/referral";
 
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
 
@@ -167,6 +168,14 @@ export default function ContactPage() {
 
   // Progress: how many of the required details are filled in so far.
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Referral: visitors who came through someone's ?ref= link find the code already filled in.
+  const referralRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const code = readVisitorCode();
+    if (code && referralRef.current && !referralRef.current.value) referralRef.current.value = code;
+  }, []);
+
   const [textFilled, setTextFilled] = useState(0);
   const recount = () => {
     if (!formRef.current) return;
@@ -192,13 +201,15 @@ export default function ContactPage() {
     }
     setStatus("loading");
     const data = new FormData(e.currentTarget);
+    const referralCode = normaliseCode(String(data.get("referralCode") ?? ""));
+    const referralTyped = String(data.get("referralCode") ?? "").trim();
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `New enquiry from ${data.get("name")} — Rolfe Brand Scaling`,
+          subject: `New enquiry from ${data.get("name")}${referralTyped ? " (referred)" : ""} — Rolfe Brand Scaling`,
           name: data.get("name"),
           "Business Name": data.get("businessName"),
           email: data.get("email"),
@@ -210,6 +221,8 @@ export default function ContactPage() {
           "Budget": data.get("budget") || "Not specified",
           "Timeline": data.get("timeline") || "Not specified",
           "Source": data.get("source") || "Not specified",
+          // An unrecognisable code is still passed on as typed, so a referral is never lost.
+          "Referral Code": referralCode ?? (referralTyped || "None"),
           message: data.get("message"),
         }),
       });
@@ -358,6 +371,23 @@ export default function ContactPage() {
                   <ToggleGroup label="Budget" name="budget" required showError={showErrors} options={["Under £300", "£300–£600", "£600–£1000", "£1000+"]} value={budget} onChange={setBudget} />
                   <ToggleGroup label="When do you want to get started?" name="timeline" required showError={showErrors} options={["ASAP", "Next month", "Just exploring"]} value={timeline} onChange={setTimeline} />
                   <ToggleGroup label="How did you hear about me?" name="source" options={["Google", "Instagram", "Word of mouth", "Other"]} value={source} onChange={setSource} />
+
+                  <div>
+                    <label htmlFor="referralCode" className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+                      Referral code (optional)
+                    </label>
+                    <input
+                      ref={referralRef}
+                      id="referralCode"
+                      name="referralCode"
+                      type="text"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      placeholder="If someone referred you"
+                      className={fieldClass}
+                    />
+                  </div>
 
                   <div>
                     <label className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
