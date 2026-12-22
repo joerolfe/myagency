@@ -41,7 +41,7 @@ const heroStagger: Variants = {
 
 const stats = [
   { to: 48, suffix: "hrs", label: "Average site turnaround" },
-  { to: 0, prefix: "£", label: "Upfront cost to you" },
+  { to: 300, prefix: "£", label: "Websites from" },
   { to: 100, suffix: "%", label: "Satisfaction or walk away" },
   { to: 3, label: "Brands owned & operated" },
 ];

@@ -61,13 +61,22 @@ const h2Style: React.CSSProperties = {
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
-const automations = [
+type Automation = { title: string; setup: number; monthly: number; description: string; soon?: boolean };
+
+// The four live automations: these make up the Automation Bundle and each has a demo conversation.
+const automations: Automation[] = [
   { title: "Missed Call Text-Back", setup: 125, monthly: 30, description: "Miss a call on a job? They get a text straight away, so they don't ring the next trade on Google." },
   { title: "Google Review Requests", setup: 125, monthly: 25, description: "Customers get a friendly text after each job asking for a Google review, with the link ready to tap." },
   { title: "Lead Follow-Up", setup: 150, monthly: 35, description: "Enquiries that haven't booked get automatic follow-up texts, so no lead goes cold." },
   { title: "Appointment Reminders", setup: 125, monthly: 25, description: "Customers get a reminder text the day before, so fewer no-shows and wasted trips." },
-  { title: "Website Chatbot", setup: 200, monthly: 40, description: "Answers questions on your website 24/7 and captures the customer's details for you." },
 ];
+
+// On the way: listed in the price table only.
+const comingSoon: Automation[] = [
+  { title: "Quote and Invoice Chaser", setup: 250, monthly: 39, description: "Follows up on quotes that haven't been answered and invoices that haven't been paid.", soon: true },
+  { title: "AI Phone Receptionist", setup: 400, monthly: 99, description: "Answers your phone when you can't.", soon: true },
+];
+const priceList = [...automations, ...comingSoon];
 
 // Example conversations shown on the phone demo — one per automation, same order as above.
 type Bubble = { from: "biz" | "cust" | "sys"; text: string };
@@ -95,23 +104,10 @@ const threads: Bubble[][] = [
     { from: "cust", text: "C" },
     { from: "biz", text: "Confirmed. See you at 9." },
   ],
-  [
-    { from: "sys", text: "Website chat · 11:42 pm" },
-    { from: "cust", text: "Do you cover Burton?" },
-    { from: "biz", text: "We do — Burton and the surrounding area. Want a free quote? Leave your name and number and we'll call you back." },
-    { from: "cust", text: "Mark, 07700 900123" },
-  ],
 ];
 
-const trialPoints = [
-  { n: "01", title: "I set it up", body: "Built and tested for your business. Nothing for you to install or learn." },
-  { n: "02", title: "It runs for 14 days", body: "Live in your business, handling real calls, enquiries and reviews." },
-  { n: "03", title: "Keep it or walk away", body: "Happy with it? It carries on. Not for you? You pay nothing." },
-];
-
-// The four automations included in the Full Automation Bundle below.
-const bundleIncludes = ["Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders"];
-const bundleAutomations = automations.filter((a) => bundleIncludes.includes(a.title));
+// The Automation Bundle: the four live automations together.
+const bundleAutomations = automations;
 const bundleSetup = 350;
 const bundleMonthly = 75;
 const bundleSetupSavings = bundleAutomations.reduce((sum, a) => sum + a.setup, 0) - bundleSetup;
@@ -125,16 +121,23 @@ const steps = [
 ];
 
 const faqs = [
-  { q: "How does the 14-day free trial work?", a: "I set the automation up and it runs in your business for 14 days, free. If it's not for you, tell me before the 14 days are up and you pay nothing. If you keep it, the setup fee and monthly retainer start from there." },
   { q: "What exactly is an automation?", a: "It's a system I set up that does a repetitive task for you automatically — like sending a text when someone calls, or asking for a review after a job. You don't touch it, it just runs." },
   { q: "Do I need any technical knowledge?", a: "None at all. I build it, test it, and manage it. You just see the results." },
   { q: "How long does setup take?", a: "Most automations are live within 48 hours of us agreeing to go ahead." },
-  { q: "What if something stops working?", a: "That's what the monthly retainer covers. I monitor everything and fix any issues — you don't need to do anything." },
+  { q: "What if something stops working?", a: "That's what the monthly fee covers. I monitor everything and fix any issues — you don't need to do anything." },
   { q: "Can I get automations without a website?", a: "Yes — automations work alongside your existing website or Google listing. You don't need a new website to get started." },
-  { q: "Can I cancel?", a: "Yes, rolling monthly. Cancel anytime with 30 days notice." },
+  { q: "Can I cancel?", a: "Yes. Monthly plans are rolling. Cancel with 30 days' notice." },
 ];
 
 // ── Components ────────────────────────────────────────────────────────────────
+
+function SoonTag({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-block text-[9px] font-black tracking-[0.18em] uppercase px-2 py-0.5 ${className}`} style={{ border: "1px solid rgba(201,168,76,0.35)", color: "#c9a84c" }}>
+      Coming soon
+    </span>
+  );
+}
 
 /** An example text conversation. Bubbles pop in one after another. */
 function Thread({ bubbles, compact = false }: { bubbles: Bubble[]; compact?: boolean }) {
@@ -217,7 +220,7 @@ function AutomationRow({
   isCurrent,
   onCurrent,
 }: {
-  automation: (typeof automations)[number];
+  automation: Automation;
   index: number;
   isCurrent: boolean;
   onCurrent: (i: number) => void;
@@ -245,9 +248,6 @@ function AutomationRow({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span style={{ color: "rgba(255,255,255,0.45)" }}>£{automation.setup} setup</span>
           <span className="font-black" style={{ color: "#c9a84c" }}>£{automation.monthly}/mo</span>
-          <span className="text-[10px] font-black tracking-[0.15em] uppercase px-2.5 py-1" style={{ background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.25)", color: "#c9a84c" }}>
-            14 days free
-          </span>
         </div>
       </motion.div>
 
@@ -353,7 +353,7 @@ export default function AutomationsPage() {
           <motion.div data-still variants={heroStagger} initial="hidden" animate="show">
             <motion.div data-still variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-1.5 mb-7" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
               <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#c9a84c" }} />
-              <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>14-day free trial on every automation</span>
+              <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>Automation Bundle: £{bundleSetup} setup + £{bundleMonthly}/month</span>
             </motion.div>
             <h1 className="font-black text-white mb-7" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(38px,6.6vw,92px)", letterSpacing: "-0.045em", lineHeight: 0.98 }}>
               {[
@@ -370,13 +370,13 @@ export default function AutomationsPage() {
             </motion.p>
             <motion.div data-still variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
               <Link href="/contact" className="group inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
-                Start Your 14-Day Free Trial
+                Get Started
                 <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
               <a href="#automation-pricing" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Pricing</a>
             </motion.div>
             <motion.div data-still variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-              {[{ value: "14 days", label: "Free trial" }, { value: "48hr", label: "Setup" }, { value: "Pays", label: "for itself" }, { value: "Zero", label: "effort from you" }].map((s) => (
+              {[{ value: "30 days", label: "Notice, no contract" }, { value: "48hr", label: "Setup" }, { value: "Pays", label: "for itself" }, { value: "Zero", label: "effort from you" }].map((s) => (
                 <div key={s.label} className="py-4 px-3 text-center" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
                   <div className="font-black text-xl mb-0.5" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>{s.value}</div>
                   <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{s.label}</div>
@@ -410,41 +410,6 @@ export default function AutomationsPage() {
         </div>
       </section>
 
-      {/* Free trial */}
-      <section className="py-24 md:py-36 px-6 relative overflow-hidden" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 70% at 50% 50%, rgba(201,168,76,0.09) 0%, transparent 70%)" }} />
-        <div className="relative max-w-5xl mx-auto">
-          <motion.div data-still className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-            <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-5" style={{ color: "#c9a84c" }}>Free trial</motion.p>
-            <h2 className="font-black text-white overflow-hidden" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(40px,8vw,112px)", letterSpacing: "-0.05em", lineHeight: 0.98, paddingBottom: "0.12em" }}>
-              <motion.span data-still className="block" variants={prefersReduced ? fadeUp : line}>
-                Try it free for <span className="whitespace-nowrap" style={{ color: "#c9a84c" }}>14 days.</span>
-              </motion.span>
-            </h2>
-            <motion.p data-still variants={blurUp} className="mt-6 text-base md:text-lg leading-relaxed max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.5)" }}>
-              See what it does for your business before you pay for it. If it isn&apos;t earning its keep after 14 days, you walk away and pay nothing.
-            </motion.p>
-          </motion.div>
-
-          <motion.div data-still className="grid md:grid-cols-3" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
-            {trialPoints.map((t, i) => (
-              <motion.div data-still key={t.n} variants={fadeUp} className={`py-8 md:py-2 md:px-10 first:md:pl-0 last:md:pr-0 border-white/[0.08] ${i > 0 ? "max-md:border-t md:border-l" : ""}`}>
-                <p className="text-[11px] font-black tracking-[0.3em] mb-4" style={{ color: "#c9a84c" }}>{t.n}</p>
-                <h3 className="font-black text-white mb-2" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(20px,2.2vw,28px)", letterSpacing: "-0.035em" }}>{t.title}</h3>
-                <p className="text-sm md:text-[15px] leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>{t.body}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div data-still className="mt-14 text-center" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.7, ease }}>
-            <Link href="/contact" className="group inline-flex items-center gap-2.5 px-8 py-4 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
-              Start Your 14-Day Free Trial
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
       {/* How it works */}
       <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-3xl mx-auto">
@@ -471,41 +436,70 @@ export default function AutomationsPage() {
           <motion.div data-still className="text-center mb-14" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
             <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Pricing</motion.p>
             <motion.h2 data-still variants={blurUp} className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-0.04em" }}>Simple, honest pricing</motion.h2>
-            <motion.p data-still variants={blurUp} className="text-sm max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>One-off setup fee to get everything built and tested. Then a small monthly retainer so I keep it running smoothly.</motion.p>
+            <motion.p data-still variants={blurUp} className="text-sm max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.4)" }}>One-off setup fee to get everything built and tested. Then a monthly fee so I keep it running smoothly.</motion.p>
             <motion.div data-still variants={blurUp} className="mt-6 inline-flex items-center gap-2.5 px-4 py-2" style={{ background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.25)" }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#c9a84c" }} />
-              <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>Every automation starts with a 14-day free trial</span>
+              <span className="text-xs font-bold" style={{ color: "#c9a84c" }}>Rolling monthly plans, 30 days&apos; notice</span>
             </motion.div>
           </motion.div>
 
-          <motion.div data-still className="grid md:grid-cols-2 gap-6 items-stretch" variants={cardsStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
-            {/* Table */}
-            <motion.div data-still variants={cardFade} className="flex flex-col" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <div className="px-6 py-5 flex flex-wrap items-start justify-between gap-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <motion.div data-still className="flex flex-col gap-6" variants={cardsStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
+            {/* Bundle — the headline offer */}
+            <motion.div data-still variants={cardFade} className="relative p-7 md:p-10" style={{ background: "linear-gradient(180deg, rgba(201,168,76,0.07), rgba(201,168,76,0.02)) , #0f0f0f", border: "1px solid #c9a84c", boxShadow: "0 12px 60px rgba(201,168,76,0.14)" }}>
+              <div className="absolute top-0 inset-x-0 h-px" style={{ background: "linear-gradient(90deg, transparent, #f0d78a, transparent)" }} />
+              <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12 md:items-center">
                 <div>
-                  <h3 className="font-black text-white text-lg" style={{ fontFamily: "var(--font-geist-sans)" }}>Individual Automations</h3>
-                  <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>Pick exactly what you need</p>
+                  <span className="inline-block text-[9px] font-black tracking-[0.25em] uppercase px-2.5 py-1 mb-5" style={{ background: "#c9a84c", color: "#0a0a0a" }}>Bundle</span>
+                  <h3 className="font-black text-white mb-3" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(26px,3vw,38px)", letterSpacing: "-0.04em", lineHeight: 1.05 }}>Automation Bundle</h3>
+                  <p className="text-sm leading-relaxed mb-7 max-w-sm" style={{ color: "rgba(255,255,255,0.5)" }}>All four automations, set up together for less than buying them one by one.</p>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 mb-2">
+                    <span className="font-black" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)", fontSize: "clamp(36px,4vw,48px)", letterSpacing: "-0.04em", lineHeight: 1 }}>£{bundleSetup}</span>
+                    <span className="text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>setup</span>
+                    <span className="text-xs font-bold px-2 py-0.5" style={{ background: "rgba(201,168,76,0.1)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.25)" }}>Save £{bundleSetupSavings}</span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 mb-8 md:mb-0">
+                    <span className="font-black text-2xl" style={{ color: "rgba(255,255,255,0.85)", fontFamily: "var(--font-geist-sans)" }}>+ £{bundleMonthly}</span>
+                    <span className="text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>/ month</span>
+                    <span className="text-xs font-bold px-2 py-0.5" style={{ background: "rgba(201,168,76,0.1)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.25)" }}>Save £{bundleMonthlySavings}/mo</span>
+                  </div>
                 </div>
-                <Link
-                  href="/contact"
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] font-black tracking-widest uppercase transition-opacity hover:opacity-90"
-                  style={{ background: "#c9a84c", color: "#0a0a0a" }}
-                >
-                  Start Free Trial →
-                </Link>
+                <div>
+                  <p className="text-[10px] font-black tracking-widest uppercase mb-4" style={{ color: "rgba(255,255,255,0.3)" }}>Includes</p>
+                  <ul className="flex flex-col mb-7">
+                    {bundleAutomations.map((a) => (
+                      <li key={a.title} className="flex items-center justify-between gap-4 py-3" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                        <span className="flex items-center gap-3">
+                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0"><path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                          <span className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.8)" }}>{a.title}</span>
+                        </span>
+                        <span className="text-[11px] whitespace-nowrap line-through" style={{ color: "rgba(255,255,255,0.3)" }}>£{a.monthly}/mo</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/contact" className="block text-center py-4 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>Get the Bundle →</Link>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Individual automations */}
+            <motion.div data-still variants={cardFade} className="flex flex-col" style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div className="px-6 py-5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <h3 className="font-black text-white text-lg" style={{ fontFamily: "var(--font-geist-sans)" }}>Individual Automations</h3>
+                <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>Or pick exactly what you need</p>
               </div>
               {/* Phones: one row per automation, price on the right */}
               <ul className="sm:hidden flex-1">
-                {automations.map((a) => (
+                {priceList.map((a) => (
                   <li key={a.title} className="px-6 py-5" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
                     <div className="flex items-baseline justify-between gap-4">
-                      <span className="text-[15px] font-semibold text-white leading-snug">{a.title}</span>
+                      <span className="text-[15px] font-semibold leading-snug" style={{ color: a.soon ? "rgba(255,255,255,0.6)" : "white" }}>{a.title}</span>
                       <span className="flex-shrink-0 text-[15px] font-black whitespace-nowrap" style={{ color: "#c9a84c" }}>£{a.monthly}/mo</span>
                     </div>
                     <div className="mt-1.5 flex items-start justify-between gap-4">
                       <p className="text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>{a.description}</p>
                       <span className="flex-shrink-0 text-[12px] whitespace-nowrap" style={{ color: "rgba(255,255,255,0.4)" }}>+ £{a.setup} setup</span>
                     </div>
+                    {a.soon && <SoonTag className="mt-2.5" />}
                   </li>
                 ))}
               </ul>
@@ -513,15 +507,18 @@ export default function AutomationsPage() {
                 <thead>
                   <tr style={{ background: "rgba(255,255,255,0.03)" }}>
                     <th className="text-left px-6 py-3 text-[10px] font-black tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.3)" }}>Automation</th>
-                    <th className="text-center px-3 py-3 text-[10px] font-black tracking-widest uppercase w-[68px] sm:w-20" style={{ color: "rgba(255,255,255,0.3)" }}>Setup</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-black tracking-widest uppercase w-[84px] sm:w-24" style={{ color: "rgba(255,255,255,0.3)" }}>Monthly</th>
+                    <th className="text-center px-3 py-3 text-[10px] font-black tracking-widest uppercase w-24" style={{ color: "rgba(255,255,255,0.3)" }}>Setup</th>
+                    <th className="text-center px-4 py-3 text-[10px] font-black tracking-widest uppercase w-28" style={{ color: "rgba(255,255,255,0.3)" }}>Monthly</th>
                   </tr>
                 </thead>
                 <motion.tbody data-still variants={rowStagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
-                  {automations.map((a, i) => (
+                  {priceList.map((a) => (
                     <motion.tr data-still key={a.title} variants={rowItem} className="transition-colors duration-200 hover:bg-white/[0.025]" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
                       <td className="px-6 py-4 align-top">
-                        <div className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.7)" }}>{a.title}</div>
+                        <div className="text-sm font-medium" style={{ color: a.soon ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.75)" }}>
+                          {a.title}
+                          {a.soon && <SoonTag className="ml-2.5 align-middle" />}
+                        </div>
                         <p className="text-xs mt-1 leading-snug" style={{ color: "rgba(255,255,255,0.35)" }}>{a.description}</p>
                       </td>
                       <td className="px-3 py-4 align-top text-center text-sm whitespace-nowrap" style={{ color: "rgba(255,255,255,0.45)" }}>£{a.setup}</td>
@@ -531,35 +528,8 @@ export default function AutomationsPage() {
                 </motion.tbody>
               </table>
             </motion.div>
-
-            {/* Bundle */}
-            <motion.div data-still variants={cardFade} className="p-7 flex flex-col" style={{ background: "#0f0f0f", border: "1px solid rgba(201,168,76,0.4)", boxShadow: "0 8px 40px rgba(201,168,76,0.1)" }}>
-              <div className="h-px w-full mb-5" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />
-              <span className="text-[9px] font-black tracking-[0.25em] uppercase px-2.5 py-1 self-start mb-4" style={{ background: "rgba(201,168,76,0.12)", border: "1px solid rgba(201,168,76,0.3)", color: "#c9a84c" }}>Bundle Deal</span>
-              <h3 className="font-black text-white text-xl mb-4" style={{ fontFamily: "var(--font-geist-sans)" }}>Full Automation Bundle</h3>
-              <div className="flex items-baseline gap-3 mb-1">
-                <span className="font-black text-3xl" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>£{bundleSetup}</span>
-                <span className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>setup</span>
-                <span className="text-xs font-bold px-2 py-0.5" style={{ background: "rgba(201,168,76,0.1)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.2)" }}>Save £{bundleSetupSavings}</span>
-              </div>
-              <div className="flex items-baseline gap-3 mb-7">
-                <span className="font-black text-xl" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "var(--font-geist-sans)" }}>£{bundleMonthly}</span>
-                <span className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>/ month</span>
-                <span className="text-xs font-bold px-2 py-0.5" style={{ background: "rgba(201,168,76,0.1)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.2)" }}>Save £{bundleMonthlySavings}/mo</span>
-              </div>
-              <p className="text-[10px] font-black tracking-widest uppercase mb-4" style={{ color: "rgba(255,255,255,0.22)" }}>Includes</p>
-              <ul className="flex flex-col gap-3 mb-7 flex-1">
-                {bundleIncludes.map((f) => (
-                  <li key={f} className="flex items-center gap-3">
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0"><path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    <span className="text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>{f}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/contact" className="block text-center py-3.5 text-sm font-black transition-opacity hover:opacity-90" style={{ background: "#c9a84c", color: "#0a0a0a" }}>Try the Bundle Free →</Link>
-            </motion.div>
           </motion.div>
-          <p className="text-center text-xs mt-8" style={{ color: "rgba(255,255,255,0.25)" }}>14-day free trial on every automation. After that, rolling monthly — cancel anytime with 30 days notice. No long contracts.</p>
+          <p className="text-center text-xs mt-8" style={{ color: "rgba(255,255,255,0.25)" }}>Monthly plans are rolling. Cancel with 30 days&apos; notice. No long contracts.</p>
         </div>
       </section>
 

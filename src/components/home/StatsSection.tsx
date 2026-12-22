@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const stats = [
-  { prefix: "£", value: 0, suffix: "", label: "Upfront cost" },
+  { prefix: "£", value: 300, suffix: "", label: "Websites from" },
   { value: 48, suffix: "hr", label: "Demo turnaround" },
   { value: 100, suffix: "%", label: "Free demo, no commitment" },
   { value: 2, suffix: "wk", label: "Typical time to go live" },

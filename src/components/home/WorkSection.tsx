@@ -1,24 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import useIsMobile from "@/lib/useIsMobile";
 
 const ease = [0.16, 1, 0.3, 1] as const;
-
-function BrowserShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="overflow-hidden"
-      style={{
-        border: "1px solid rgba(255,255,255,0.1)",
-        boxShadow: "0 32px 80px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.4)",
-      }}
-    >
-      <div style={{ height: 500, overflow: "hidden" }}>{children}</div>
-    </div>
-  );
-}
 
 // Phone preview: the demo renders at a real phone width, then scales down into the frame.
 const PHONE_VIEW_W = 390;
@@ -58,18 +44,19 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-const CARD_W = 720;
-const IFRAME_SCALE = CARD_W / 1280;
-const IFRAME_H = Math.round(500 / IFRAME_SCALE);
-const HALF = CARD_W / 2;
-const GAP = 10;
+// Desktop previews render at a real laptop size, then scale to fit the frame.
+const DESK_W = 1280;
+const SLIDE_MS = 7000;
 
-const sites = [
+type Site = { url: string; business: string; industry: string; iframe: string; live?: string };
+
+const sites: Site[] = [
   {
-    url: "cartwrightplumbing.co.uk",
-    business: "Cartwright Plumbing & Heating",
-    industry: "Emergency Plumber · Burton-on-Trent",
-    iframe: "/demo/plumbing",
+    url: "arnoldlockhartelectrical.co.uk",
+    business: "Arnold Lockhart Electrical",
+    industry: "Electrical Contractor · Burton-on-Trent",
+    iframe: "https://www.arnoldlockhartelectrical.co.uk",
+    live: "https://www.arnoldlockhartelectrical.co.uk",
   },
   {
     url: "hallmarkroofing.co.uk",
@@ -85,17 +72,84 @@ const sites = [
   },
 ];
 
-function cardStyle(pos: number): React.CSSProperties {
-  const tr = "transform 0.9s cubic-bezier(0.4,0,0.2,1), opacity 0.9s ease";
-  if (pos === 0) return { transform: "translateX(-50%) scale(1)", opacity: 1, zIndex: 10, transition: tr };
-  if (pos === 1) return { transform: `translateX(calc(${HALF + GAP}px)) rotateY(-22deg) scale(0.92)`, opacity: 0.6, zIndex: 5, transition: tr };
-  return { transform: `translateX(calc(-${HALF + CARD_W + GAP}px)) rotateY(22deg) scale(0.92)`, opacity: 0.6, zIndex: 5, transition: tr };
+const CARD_W = 720;
+const CARD_H = 450;
+const IFRAME_SCALE = CARD_W / DESK_W;
+const IFRAME_H = Math.round(CARD_H / IFRAME_SCALE);
+const HALF = CARD_W / 2;
+const GAP = 16;
+
+// 0 centre, 1 right, 2 left.
+const posOf = (i: number, active: number) => (((i - active) % 3) + 3) % 3;
+
+function cardStyle(pos: number, wrapped: boolean, odd: boolean): React.CSSProperties {
+  const ease = "cubic-bezier(0.65, 0, 0.2, 1)";
+  const transition = `transform 1.15s ${ease}, opacity 1.15s ${ease}, filter 1.15s ${ease}`;
+  const base =
+    pos === 0
+      ? { transform: "translateX(-50%) translateZ(0) rotateY(0deg) scale(1)", opacity: 1, filter: "none", zIndex: 10 }
+      : pos === 1
+        ? { transform: `translateX(${HALF + GAP}px) translateZ(-60px) rotateY(-18deg) scale(0.9)`, opacity: 0.5, filter: "brightness(0.7)", zIndex: 5 }
+        : { transform: `translateX(-${HALF + CARD_W + GAP}px) translateZ(-60px) rotateY(18deg) scale(0.9)`, opacity: 0.5, filter: "brightness(0.7)", zIndex: 5 };
+  // A card wrapping from one side to the other would otherwise fly across behind the
+  // centre card: it jumps instead and fades back in where it lands.
+  return wrapped
+    ? { ...base, transition: "none", animation: `${odd ? "workFadeA" : "workFadeB"} 0.8s cubic-bezier(0.16,1,0.3,1) 0.55s both` }
+    : { ...base, transition };
 }
 
+function DesktopCarousel({ active, setActive, lite }: { active: number; setActive: (i: number) => void; lite: boolean }) {
+  // Remember the previous active card, to spot the one that wraps round.
+  const [step, setStep] = useState({ cur: active, prev: active, n: 0 });
+  if (step.cur !== active) setStep({ cur: active, prev: step.cur, n: step.n + 1 });
+
+  return (
+    <div className="relative h-[490px]" style={{ perspective: "1600px", perspectiveOrigin: "50% 40%" }}>
+      {sites.map((site, i) => {
+        const pos = posOf(i, active);
+        const before = posOf(i, step.prev);
+        const wrapped = step.n > 0 && Math.abs(pos - before) === 1 && pos !== 0 && before !== 0;
+        return (
+          <div
+            key={site.url}
+            className={`absolute top-0 left-1/2 ${pos === 0 ? "" : "cursor-pointer"}`}
+            style={{ width: CARD_W, transformStyle: "preserve-3d", willChange: "transform", ...cardStyle(pos, wrapped, step.n % 2 === 1) }}
+            onClick={() => pos !== 0 && setActive(i)}
+          >
+            <div
+              className="relative overflow-hidden rounded-xl"
+              style={{
+                height: CARD_H,
+                background: "#0f0f0f",
+                boxShadow:
+                  pos === 0
+                    ? "0 0 0 1px rgba(255,255,255,0.1), 0 50px 100px -30px rgba(0,0,0,0.95), 0 0 80px -20px rgba(201,168,76,0.18)"
+                    : "0 0 0 1px rgba(255,255,255,0.06), 0 30px 60px -30px rgba(0,0,0,0.9)",
+                transition: "box-shadow 1.15s ease",
+              }}
+            >
+              {/* Touch screens (tablets) load only the front card: three live sites at once is a lot */}
+              {!(lite && pos !== 0) && (
+                <iframe
+                  src={site.iframe}
+                  title={site.business}
+                  scrolling="no"
+                  loading="lazy"
+                  tabIndex={-1}
+                  style={{ width: DESK_W, height: IFRAME_H, transform: `scale(${IFRAME_SCALE})`, transformOrigin: "top left", border: "none", pointerEvents: "none", display: "block" }}
+                />
+              )}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)" }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function WorkSection() {
   const [active, setActive] = useState(0);
-  const [scale, setScale] = useState(1);
   // Which layout is on screen. Unknown until mounted, so no preview loads before we know:
   // phones would otherwise start fetching the desktop previews they never show.
   const [layout, setLayout] = useState<"unknown" | "phone" | "desktop">("unknown");
@@ -105,10 +159,24 @@ export default function WorkSection() {
   const lite = useIsMobile();
   const reduceMotion = prefersReduced || lite;
 
-  // The stage grows into place as it scrolls up into view.
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.3"] });
-  const stageScale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.84, 1]);
-  const stageOpacity = useTransform(scrollYProgress, [0, 0.7], reduceMotion ? [1, 1] : [0.25, 1]);
+  // Scroll-linked: the carousel tilts up and grows in as it arrives, settles flat in
+  // the middle of the screen, then eases back as it leaves. A spring smooths it out.
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "end start"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const still = (v: number) => [v, v, v, v];
+  const stageScale = useTransform(smooth, [0, 0.4, 0.6, 1], reduceMotion ? still(1) : [0.86, 1, 1, 0.94]);
+  const stageOpacity = useTransform(smooth, [0, 0.3, 0.7, 1], reduceMotion ? still(1) : [0, 1, 1, 0.3]);
+  const stageTilt = useTransform(smooth, [0, 0.4, 0.6, 1], reduceMotion ? still(0) : [14, 0, 0, -6]);
+  const stageY = useTransform(smooth, [0, 0.4, 0.6, 1], reduceMotion ? still(0) : [60, 0, 0, -40]);
+
+  // Shrinks the carousel to fit narrower windows.
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    const update = () => setFit(Math.min(1, window.innerWidth / 1000));
+    update();
+    window.addEventListener("resize", update, { passive: true });
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -121,24 +189,18 @@ export default function WorkSection() {
   // Desktop rotates on its own. Phones change only when asked: each change loads a new site.
   useEffect(() => {
     if (layout !== "desktop") return;
-    const t = setInterval(() => setActive(a => (a + 1) % sites.length), 10000);
+    const t = setInterval(() => setActive((a) => (a + 1) % sites.length), SLIDE_MS);
     return () => clearInterval(t);
-  }, [layout]);
-
-  useEffect(() => {
-    const update = () => setScale(Math.min(1, window.innerWidth / 1000));
-    update();
-    window.addEventListener("resize", update, { passive: true });
-    return () => window.removeEventListener("resize", update);
-  }, []);
+  }, [layout, active]);
 
   const go = (step: number) => setActive(a => (a + step + sites.length) % sites.length);
 
   return (
     <section
       id="work"
-      className="pt-16 md:pt-20 pb-16 md:pb-20 overflow-hidden"
-      style={{ background: "#0a0a0a" }}
+      className="relative pt-16 md:pt-20 pb-16 md:pb-20 overflow-hidden"
+      // Safari: keep the carousel's 3D layers clipped to and stacked within this section.
+      style={{ background: "#0a0a0a", isolation: "isolate", contain: "paint" }}
     >
       {/* ── Phones: the demo, live, in a phone ── */}
       <div className="md:hidden px-6">
@@ -201,6 +263,18 @@ export default function WorkSection() {
               {sites[active].business}
             </p>
             <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.4)" }}>{sites[active].industry}</p>
+            {sites[active].live && (
+              <a
+                href={sites[active].live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em]"
+                style={{ color: "#c9a84c" }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#c9a84c]" />
+                Visit live site ↗
+              </a>
+            )}
           </div>
 
           <button
@@ -227,69 +301,72 @@ export default function WorkSection() {
 
       </div>
 
-      {/* ── Desktop: carousel stage ── */}
+      {/* ── Desktop: 3D carousel ── */}
       <div className="hidden md:block">
-      <motion.div
-        ref={stageRef}
-        style={{
-          height: Math.round(542 * scale),
-          position: "relative",
-          overflow: "hidden",
-          scale: stageScale,
-          opacity: stageOpacity,
-          transformOrigin: "50% 100%",
-        }}
-      >
-        <div style={{ transform: `scale(${scale})`, transformOrigin: "top center", height: 542 }}>
-          <div className="relative h-[542px]" style={{ perspective: "1400px", perspectiveOrigin: "50% 45%" }}>
-            {sites.map((site, i) => {
-              const pos = ((i - active) % 3 + 3) % 3;
-              return (
-                <div key={site.url} className="absolute top-0 left-1/2 cursor-pointer" style={{ width: CARD_W, ...cardStyle(pos) }} onClick={() => pos !== 0 && setActive(i)}>
-                  <BrowserShell>
-                    {/* Touch screens (tablets) load only the front card: three live sites at once is a lot */}
-                    {layout !== "desktop" || (lite && pos !== 0) ? (
-                      <div style={{ height: 500, background: "#0f0f0f" }} />
-                    ) : (
-                    <iframe src={site.iframe} title={site.business} scrolling="no" loading="lazy"
-                      style={{ width: 1280, height: IFRAME_H, transform: `scale(${IFRAME_SCALE})`, transformOrigin: "top left", border: "none", pointerEvents: "none", display: "block" }} />
-                    )}
-                  </BrowserShell>
-                </div>
-              );
-            })}
+        <motion.div
+          ref={stageRef}
+          style={{
+            scale: stageScale,
+            opacity: stageOpacity,
+            rotateX: stageTilt,
+            y: stageY,
+            transformPerspective: 1600,
+            transformOrigin: "50% 50%",
+          }}
+        >
+          <div style={{ height: Math.round(490 * fit) }}>
+            <div style={{ transform: `scale(${fit})`, transformOrigin: "top center", height: 490 }}>
+              {layout === "desktop" ? <DesktopCarousel active={active} setActive={setActive} lite={lite} /> : <div style={{ height: 490 }} />}
+            </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* Active label */}
-      <motion.div
-        key={active}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="text-center mt-6 px-6"
-      >
-        <p className="font-black text-white text-sm" style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}>
-          {sites[active].business}
-        </p>
-        <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{sites[active].industry}</p>
-      </motion.div>
-
-      {/* Progress dots */}
-      <div className="flex items-center justify-center mt-1">
-        {sites.map((site, i) => (
-          <button key={i} onClick={() => setActive(i)} aria-label={`Show ${site.business}`} className="px-1 py-3.5">
-            <span
-              className="block h-1.5 rounded-full transition-all duration-300"
+        {/* Active label */}
+        <div className="relative mt-8 h-[68px] px-6 text-center">
+          {sites.map((site, i) => (
+            <div
+              key={site.url}
+              className="absolute inset-x-0 top-0"
               style={{
-                width: active === i ? 24 : 6,
-                background: active === i ? "#c9a84c" : "rgba(255,255,255,0.15)",
+                opacity: i === active ? 1 : 0,
+                transform: i === active ? "translateY(0)" : "translateY(8px)",
+                transition: "opacity 0.7s cubic-bezier(0.16,1,0.3,1) 0.25s, transform 0.7s cubic-bezier(0.16,1,0.3,1) 0.25s",
+                pointerEvents: i === active ? "auto" : "none",
               }}
-            />
-          </button>
-        ))}
-      </div>
+              aria-hidden={i !== active}
+            >
+              <p className="text-[15px] font-bold text-white" style={{ fontFamily: "var(--font-geist-sans), sans-serif", letterSpacing: "-0.01em" }}>
+                {site.business}
+              </p>
+              <p className="mt-1 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{site.industry}</p>
+              {site.live && (
+                <a
+                  href={site.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/live mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em]"
+                  style={{ color: "#c9a84c" }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#c9a84c]" />
+                  Visit live site
+                  <span className="transition-transform duration-300 group-hover/live:-translate-y-px group-hover/live:translate-x-px">↗</span>
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Progress dots */}
+        <div className="mt-2 flex items-center justify-center">
+          {sites.map((site, i) => (
+            <button key={i} onClick={() => setActive(i)} aria-label={`Show ${site.business}`} className="px-1 py-3.5">
+              <span
+                className="block h-1.5 rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ width: active === i ? 24 : 6, background: active === i ? "#c9a84c" : "rgba(255,255,255,0.15)" }}
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* CTA */}

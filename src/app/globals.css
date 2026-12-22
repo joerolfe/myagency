@@ -119,3 +119,78 @@ body {
     clip-path: none !important;
   }
 }
+
+/* Shared easing for hover effects */
+:root { --ease-premium: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ── Pricing cards ──────────────────────────────────────────────────── */
+.pkg-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 rgba(0, 0, 0, 0);
+  transition: transform 0.9s var(--ease-premium), box-shadow 0.9s var(--ease-premium), border-color 0.6s ease;
+}
+.pkg-card[data-featured] {
+  box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.08), 0 30px 80px -30px rgba(201, 168, 76, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (hover: hover) {
+  .pkg-card:hover {
+    transform: translateY(-6px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 80px -40px rgba(0, 0, 0, 0.95),
+      0 20px 50px -30px rgba(201, 168, 76, 0.18);
+  }
+  .pkg-card[data-featured]:hover {
+    box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.15), 0 45px 100px -30px rgba(201, 168, 76, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* Masks the glow layer down to a 1px ring around the card */
+.pkg-edge {
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Light travelling along the featured card's top edge */
+.pkg-sweep {
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.95), transparent);
+  animation: pkgSweep 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes pkgSweep {
+  0% { left: -35%; }
+  55%, 100% { left: 110%; }
+}
+
+/* Buttons */
+.pkg-btn-fill { transition: transform 0.6s var(--ease-premium); }
+.pkg-btn-label { transition: color 0.3s ease; }
+.pkg-btn:hover .pkg-btn-label { transition-delay: 0.08s; }
+.pkg-btn-arrow { transition: transform 0.6s var(--ease-premium), color 0.45s ease; }
+.pkg-btn:hover .pkg-btn-fill { transform: scaleX(1); }
+.pkg-btn:hover .pkg-btn-label,
+.pkg-btn:hover .pkg-btn-arrow { color: #0a0a0a; }
+.pkg-btn:hover .pkg-btn-arrow { transform: translateX(5px); }
+.pkg-btn:active { transform: scale(0.985); }
+.pkg-btn { transition: transform 0.2s ease; }
+
+.pkg-btn-sheen {
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: left 0s;
+}
+.pkg-btn:hover .pkg-btn-sheen {
+  left: 130%;
+  transition: left 0.9s var(--ease-premium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-card, .pkg-card:hover { transform: none !important; }
+  .pkg-sweep { animation: none; }
+  .pkg-btn-sheen { display: none; }
+}
+
+/* ── Work carousel: a card wrapping round fades in where it lands ─────── */
+@keyframes workFadeA { from { opacity: 0; } to { opacity: 0.5; } }
+@keyframes workFadeB { from { opacity: 0; } to { opacity: 0.5; } }

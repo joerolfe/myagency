@@ -160,11 +160,13 @@ export default function ContactPage() {
   const [hasWebsite, setHasWebsite] = useState<string | null>(null);
   const [service, setService] = useState<string | null>(null);
   const [budget, setBudget] = useState<string | null>(null);
+  const [pkg, setPkg] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<string | null>(null);
   const [automationsWanted, setAutomationsWanted] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const wantsAutomations = service === "Automations" || service === "Both";
+  const wantsWebsite = service === "Website" || service === "Both";
 
   // Progress: how many of the required details are filled in so far.
   const formRef = useRef<HTMLFormElement>(null);
@@ -215,6 +217,7 @@ export default function ContactPage() {
           email: data.get("email"),
           phone: data.get("phone") || "Not provided",
           "Interested In": data.get("service") || "Not specified",
+          "Package": data.get("package") || "N/A",
           "Automations Wanted": data.get("automationsWanted") || "N/A",
           "Has Website": data.get("hasWebsite") || "Not specified",
           "Website URL": data.get("websiteUrl") || "N/A",
@@ -343,12 +346,26 @@ export default function ContactPage() {
                   <ToggleGroup label="What are you interested in?" name="service" required showError={showErrors} options={["Website", "Automations", "Both"]} value={service} onChange={setService} />
 
                   <AnimatePresence>
+                    {wantsWebsite && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.16,1,0.3,1] }} className="overflow-hidden">
+                        <ToggleGroup
+                          label="Which package?"
+                          name="package"
+                          options={["Business System (from £2,500)", "Premium (£1,350)", "Medium (£750)", "Small (£300)", "Not sure yet"]}
+                          value={pkg}
+                          onChange={setPkg}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <AnimatePresence>
                     {wantsAutomations && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.16,1,0.3,1] }} className="overflow-hidden">
                         <MultiToggleGroup
                           label="Which automation(s) are you after?"
                           name="automationsWanted"
-                          options={["Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders", "Website Chatbot", "Full Bundle", "Not sure yet"]}
+                          options={["Automation Bundle", "Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders", "Quote and Invoice Chaser (coming soon)", "AI Phone Receptionist (coming soon)", "Not sure yet"]}
                           values={automationsWanted}
                           onChange={setAutomationsWanted}
                           exclusiveOption="Not sure yet"
@@ -368,7 +385,7 @@ export default function ContactPage() {
                   </AnimatePresence>
 
                   <FormStep n="03" title="Your project" />
-                  <ToggleGroup label="Budget" name="budget" required showError={showErrors} options={["Under £300", "£300–£600", "£600–£1000", "£1000+"]} value={budget} onChange={setBudget} />
+                  <ToggleGroup label="Budget" name="budget" required showError={showErrors} options={["Under £750", "£750–£1,350", "£1,350–£2,500", "£2,500+"]} value={budget} onChange={setBudget} />
                   <ToggleGroup label="When do you want to get started?" name="timeline" required showError={showErrors} options={["ASAP", "Next month", "Just exploring"]} value={timeline} onChange={setTimeline} />
                   <ToggleGroup label="How did you hear about me?" name="source" options={["Google", "Instagram", "Word of mouth", "Other"]} value={source} onChange={setSource} />
 

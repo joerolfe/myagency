@@ -46,52 +46,150 @@ const included = [
   { label: "SSL certificate", sub: "The padlock — trusted by Google and customers." },
   { label: "Hosting setup", sub: "Everything configured and ready to go live." },
   { label: "You own the site", sub: "Paid in full? It's 100% yours. No lock-in." },
-  { label: "Basic on-page SEO", sub: "Set up to be found on Google from day one." },
+  { label: "Rolling monthly plan", sub: "No long contract. 30 days' notice to cancel." },
 ];
 
-const packages = [
+type Pkg = {
+  num: string;
+  name: string;
+  price: string;
+  from?: boolean;
+  monthly: string;
+  quote?: string;
+  forWho?: string;
+  inherits?: string;
+  features: { text: string; soon?: boolean }[];
+  extra?: string[];
+  payment: string;
+  note?: string;
+};
+
+// Shown in this order. Features are only what each package actually includes.
+const packages: Pkg[] = [
   {
-    num: "01", name: "Starter", price: "£299", period: "one-off", featured: false,
-    description: "Get online professionally. Perfect for trades with no website yet.",
-    features: ["1–3 custom pages", "Mobile responsive design", "Contact form", "Google Maps embed", "Basic on-page SEO", "Domain setup assistance"],
+    num: "01", name: "Business System", price: "£2,500", from: true, monthly: "+ £250/month",
+    quote: "Your office, your team and your suppliers in one place.",
+    forWho: "For firms with staff and bigger contracts.",
+    inherits: "Everything in Premium, plus:",
+    features: [
+      { text: "Logins for office, engineers and suppliers" },
+      { text: "Planner" },
+      { text: "Site and project tracking" },
+      { text: "Repairs" },
+      { text: "Material orders" },
+      { text: "Document library with expiry alerts" },
+      { text: "Reports" },
+    ],
+    extra: [
+      "Built around how the business works. Features and a fixed price are agreed in writing before work starts.",
+      "Monthly fee: hosting, support, fixes, security updates and up to 2 hours of small changes.",
+    ],
+    payment: "40% up front, 30% at working demo, 30% before going live",
+    note: "Need something that isn't listed? We'll give you a fixed price for it before we build it.",
   },
   {
-    num: "02", name: "Standard", price: "£599", period: "one-off", featured: true,
-    description: "Stand out locally and start winning more enquiries from Google.",
-    features: ["Up to 6 custom pages", "Image & work gallery", "SEO setup — titles, meta, structure", "Google Business profile setup", "Social media links", "Blog-ready structure"],
+    num: "02", name: "Premium", price: "£1,350", monthly: "+ £129/month",
+    quote: "Never lose an enquiry or forget a job.",
+    forWho: "For sole traders, or an owner plus one.",
+    inherits: "Everything in Medium, plus an admin system:",
+    features: [
+      { text: "Leads, customers and jobs" },
+      { text: "Calendar and to-dos" },
+      { text: "Quotes and invoices" },
+      { text: "2-step verification and backups" },
+      { text: "AI booking chatbot", soon: true },
+    ],
+    payment: "50% up front, 50% before going live",
   },
   {
-    num: "03", name: "Premium", price: "£999", period: "one-off", featured: false,
-    description: "A complete digital presence that generates enquiries around the clock.",
-    features: ["6+ fully custom pages", "Blog / news section", "Booking or enquiry system", "Full SEO setup & strategy", "Google Analytics setup", "Performance & speed optimisation"],
+    num: "03", name: "Medium", price: "£750", monthly: "+ £49/month",
+    features: [
+      { text: "Up to 6 pages" },
+      { text: "Gallery" },
+      { text: "Reviews" },
+      { text: "SEO" },
+      { text: "Google Business Profile" },
+      { text: "Hosting" },
+      { text: "Small monthly changes" },
+    ],
+    payment: "50% up front, 50% before going live",
+  },
+  {
+    num: "04", name: "Small", price: "£300", monthly: "+ £29/month",
+    features: [
+      { text: "One page" },
+      { text: "Contact form" },
+      { text: "Hosting" },
+      { text: "One round of changes" },
+    ],
+    payment: "Paid in full up front",
   },
 ];
 
-const addons = [
+// Comparison table: columns follow `packages` (Business System, Premium, Medium, Small).
+// true = included, false = not included, a string = shown as written.
+type Cell = boolean | string;
+const comparison: { group: string; rows: { label: string; cells: [Cell, Cell, Cell, Cell] }[] }[] = [
   {
-    name: "Monthly Retainer", price: "From £35/mo", featured: true,
-    description: "Hosting, security updates, and regular content changes — all handled for you.",
-    features: ["Managed hosting & security", "Unlimited content updates", "Performance monitoring", "Priority support"],
+    group: "Price",
+    rows: [
+      { label: "Upfront", cells: ["From £2,500", "£1,350", "£750", "£300"] },
+      { label: "Monthly", cells: ["£250", "£129", "£49", "£29"] },
+    ],
   },
   {
-    name: "Google Business Setup", price: "£49 one-off", featured: false,
-    description: "Get listed and verified on Google Maps so local customers can find you.",
-    features: ["Profile created & verified", "Photos & details added", "Review strategy included", "Linked to your new site"],
+    group: "Website",
+    rows: [
+      { label: "Pages", cells: ["Up to 6", "Up to 6", "Up to 6", "1"] },
+      { label: "Contact form", cells: [true, true, true, true] },
+      { label: "Gallery", cells: [true, true, true, false] },
+      { label: "Reviews", cells: [true, true, true, false] },
+      { label: "SEO", cells: [true, true, true, false] },
+      { label: "Google Business Profile", cells: [true, true, true, false] },
+      { label: "Hosting", cells: [true, true, true, true] },
+      { label: "Changes", cells: ["Up to 2 hrs a month", "Small monthly", "Small monthly", "One round"] },
+    ],
   },
   {
-    name: "SEO Boost", price: "From £79/mo", featured: false,
-    description: "Monthly SEO work to help you climb Google rankings for your most valuable local search terms.",
-    features: ["Keyword research", "Monthly content updates", "Backlink building", "Monthly ranking report"],
+    group: "Admin system",
+    rows: [
+      { label: "Leads, customers and jobs", cells: [true, true, false, false] },
+      { label: "Calendar and to-dos", cells: [true, true, false, false] },
+      { label: "Quotes and invoices", cells: [true, true, false, false] },
+      { label: "2-step verification and backups", cells: [true, true, false, false] },
+      { label: "AI booking chatbot", cells: ["Coming soon", "Coming soon", false, false] },
+    ],
   },
+  {
+    group: "Business system",
+    rows: [
+      { label: "Logins for office, engineers and suppliers", cells: [true, false, false, false] },
+      { label: "Planner", cells: [true, false, false, false] },
+      { label: "Site and project tracking", cells: [true, false, false, false] },
+      { label: "Repairs", cells: [true, false, false, false] },
+      { label: "Material orders", cells: [true, false, false, false] },
+      { label: "Document library with expiry alerts", cells: [true, false, false, false] },
+      { label: "Reports", cells: [true, false, false, false] },
+      { label: "Support, fixes and security updates", cells: [true, false, false, false] },
+    ],
+  },
+];
+
+const paymentTerms = [
+  { name: "Small", terms: "Paid in full up front" },
+  { name: "Medium and Premium", terms: "50% up front, 50% before going live" },
+  { name: "Business System", terms: "40% up front, 30% at working demo, 30% before going live" },
+  { name: "Monthly plans", terms: "Rolling, 30 days' notice" },
 ];
 
 const faqs = [
-  { q: "Do I pay anything upfront?", a: "No. I build a free demo of your site first — completely free. You only pay once you've seen it and decided you want to go ahead." },
-  { q: "Can I upgrade my package later?", a: "Yes — you can start on Starter and upgrade to Standard or Premium at any point. I'll only charge the difference." },
-  { q: "What does the monthly retainer cover?", a: "Hosting, security updates, and any content changes you need. You never have to touch the technical side." },
-  { q: "How long does it take to go live?", a: "Most sites are live within 1–2 weeks of you approving the demo." },
-  { q: "Do I own the website?", a: "Yes — once paid in full, the site is entirely yours. No lock-in, no ongoing obligation." },
-  { q: "What if I only need one small change?", a: "Happy to help. Small one-off changes outside a retainer are quoted individually — usually £25–50 depending on the work." },
+  { q: "Do I pay anything before I see a demo?", a: "No. I build a free demo first. If you go ahead, you pay in stages for your package: Small is paid in full up front, Medium and Premium are 50% up front and 50% before going live, and Business System is 40% up front, 30% at a working demo and 30% before going live." },
+  { q: "Can I upgrade my package later?", a: "Yes. You can start on a smaller package and move up at any point. I'll only charge the difference." },
+  { q: "What does the monthly fee cover?", a: "Every plan covers hosting. Medium and Premium also include small monthly changes. On Business System it covers hosting, support, fixes, security updates and up to 2 hours of small changes a month." },
+  { q: "Can I cancel the monthly plan?", a: "Yes. Monthly plans are rolling, so you just give 30 days' notice." },
+  { q: "How long does it take to go live?", a: "Most sites are live within 1–2 weeks of you approving the demo. A Business System depends on what's being built." },
+  { q: "Do I own the website?", a: "Yes — once paid in full, the site is entirely yours. No lock-in." },
+  { q: "What if I need something that isn't listed?", a: "We'll give you a fixed price for it before we build it." },
 ];
 
 // ── Components ────────────────────────────────────────────────────────────────
@@ -131,8 +229,8 @@ const INCLUDED_ICONS: React.ReactNode[] = [
   <g key="i6"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5" /><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5" /><path d="M7 7.25h.01M7 16.75h.01" /></g>,
   // You own the site — key
   <g key="i7"><circle cx="8" cy="15.5" r="4" /><path d="M11 12.5l8.5-8.5M16 7.5l2.5 2.5M13.5 10l2 2" /></g>,
-  // Basic on-page SEO — magnifier
-  <g key="i8"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></g>,
+  // Rolling monthly plan — calendar
+  <g key="i8"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /></g>,
 ];
 
 /** The "included as standard" list. On desktop a soft gold light follows the cursor across it. */
@@ -198,46 +296,116 @@ function IncludedList() {
   );
 }
 
-function PackageCard({ pkg }: { pkg: typeof packages[0] }) {
+const Tick = ({ size = 12 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 12 12" fill="none" className="flex-shrink-0" aria-hidden="true">
+    <path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const SoonTag = () => (
+  <span className="ml-2 inline-block align-middle text-[8.5px] font-black tracking-[0.18em] uppercase px-1.5 py-0.5" style={{ border: "1px solid rgba(201,168,76,0.35)", color: "#c9a84c" }}>
+    Coming soon
+  </span>
+);
+
+function PackageCard({ pkg }: { pkg: Pkg }) {
   return (
     <div
-      className="flex flex-col h-full p-6 md:p-7 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(201,168,76,0.16)]"
-      style={{
-        background: "#0f0f0f",
-        border: pkg.featured ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.08)",
-        boxShadow: pkg.featured ? "0 0 40px rgba(201,168,76,0.1)" : "none",
-      }}
+      className="flex flex-col h-full p-6 md:p-7 transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1.5 hover:border-[rgba(201,168,76,0.45)] hover:shadow-[0_24px_60px_rgba(201,168,76,0.12)]"
+      style={{ background: "#0f0f0f", border: "1px solid rgba(255,255,255,0.08)" }}
     >
-      {pkg.featured && <div className="h-px w-full mb-6" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />}
-      <div className="flex items-center justify-between mb-5">
-        <span className="text-[11px] font-bold tracking-[0.3em]" style={{ color: "rgba(201,168,76,0.4)" }}>{pkg.num}</span>
-        {pkg.featured && <span className="text-[9px] font-black tracking-[0.2em] uppercase px-2.5 py-1" style={{ background: "#c9a84c", color: "#0a0a0a" }}>Most Popular</span>}
-      </div>
-      <h3 className="font-black text-white mb-2" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(20px,2.2vw,26px)", letterSpacing: "-0.03em" }}>{pkg.name}</h3>
-      <div className="flex items-baseline gap-1.5 mb-4">
+      <span className="text-[11px] font-bold tracking-[0.3em] mb-5" style={{ color: "rgba(201,168,76,0.4)" }}>{pkg.num}</span>
+      <h3 className="font-black text-white mb-2" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(20px,2vw,25px)", letterSpacing: "-0.03em" }}>{pkg.name}</h3>
+      <div className="mb-5">
+        {pkg.from && <span className="mr-1.5 text-[12px] font-semibold" style={{ color: "rgba(255,255,255,0.55)" }}>From</span>}
         <span className="font-black text-2xl" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)", letterSpacing: "-0.03em" }}>{pkg.price}</span>
-        <span className="text-[11px]" style={{ color: "rgba(255,255,255,0.3)" }}>{pkg.period}</span>
+        <span className="ml-1.5 text-[12px] font-semibold whitespace-nowrap" style={{ color: "rgba(255,255,255,0.55)" }}>{pkg.monthly}</span>
       </div>
-      <p className="text-[12px] leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.45)" }}>{pkg.description}</p>
 
-      <ul className="flex flex-col gap-2 mb-6 flex-1">
+      {pkg.quote && (
+        <p className="text-[14px] font-semibold leading-snug mb-2 text-white" style={{ letterSpacing: "-0.01em" }}>&ldquo;{pkg.quote}&rdquo;</p>
+      )}
+      {pkg.forWho && <p className="text-[12px] leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.45)" }}>{pkg.forWho}</p>}
+
+      {pkg.inherits && (
+        <p className="text-[10px] font-black tracking-[0.18em] uppercase mb-3" style={{ color: "rgba(255,255,255,0.35)" }}>{pkg.inherits}</p>
+      )}
+      <ul className="flex flex-col gap-2 mb-6">
         {pkg.features.map((f) => (
-          <li key={f} className="flex items-center gap-2.5 text-[12px]" style={{ color: "rgba(255,255,255,0.65)" }}>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0">
-              <path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {f}
+          <li key={f.text} className="flex items-start gap-2.5 text-[12.5px] leading-snug" style={{ color: "rgba(255,255,255,0.7)" }}>
+            <span className="mt-[3px]"><Tick /></span>
+            <span>{f.text}{f.soon && <SoonTag />}</span>
           </li>
         ))}
       </ul>
 
-      <div className="pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <Link href="/contact" className="group relative w-full py-3 text-[12px] font-black text-center overflow-hidden block" style={pkg.featured ? { background: "#c9a84c", color: "#0a0a0a" } : { border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
-          <span className="relative z-10">Get Started →</span>
-          {!pkg.featured && <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out" style={{ background: "#c9a84c" }} />}
-          {!pkg.featured && <span className="absolute inset-0 z-20 flex items-center justify-center text-[#0a0a0a] font-black text-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-100">Get Started →</span>}
-        </Link>
+      {pkg.extra && (
+        <div className="flex flex-col gap-2.5 mb-6">
+          {pkg.extra.map((t) => (
+            <p key={t} className="text-[12px] leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{t}</p>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-auto">
+        {pkg.note && (
+          <p className="text-[12px] leading-relaxed px-3.5 py-3 mb-5" style={{ background: "rgba(201,168,76,0.06)", borderLeft: "2px solid #c9a84c", color: "rgba(255,255,255,0.7)" }}>
+            {pkg.note}
+          </p>
+        )}
+        <div className="pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+          <p className="text-[10px] font-black tracking-[0.18em] uppercase mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Payment</p>
+          <p className="text-[12px] leading-snug mb-4" style={{ color: "rgba(255,255,255,0.6)" }}>{pkg.payment}</p>
+          <Link href="/contact" className="group relative w-full py-3 text-[12px] font-black text-center overflow-hidden block" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "white" }}>
+            <span className="relative z-10">Get Started →</span>
+            <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out" style={{ background: "#c9a84c" }} />
+            <span className="absolute inset-0 z-20 flex items-center justify-center text-[#0a0a0a] font-black text-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-100">Get Started →</span>
+          </Link>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function CellValue({ cell }: { cell: Cell }) {
+  if (cell === true) return <span className="inline-flex justify-center" aria-label="Included"><Tick size={14} /></span>;
+  if (cell === false) return <span aria-label="Not included" style={{ color: "rgba(255,255,255,0.18)" }}>–</span>;
+  return <span className="text-[11.5px] md:text-[12.5px] font-semibold leading-tight" style={{ color: cell === "Coming soon" ? "#c9a84c" : "rgba(255,255,255,0.75)" }}>{cell}</span>;
+}
+
+/**
+ * The four packages side by side. Desktop: a label column plus four package columns.
+ * Phones: each feature's name sits on its own line with the four values in a row beneath it,
+ * so the table fits the screen without scrolling sideways.
+ */
+function ComparisonTable() {
+  const cols = "grid grid-cols-4 md:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]";
+  return (
+    <div style={{ border: "1px solid rgba(255,255,255,0.08)", background: "#0d0d0d" }}>
+      {/* Column headings — stay in view while scrolling the table on phones */}
+      <div className={`${cols} sticky top-0 md:static z-10`} style={{ background: "#131313", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="hidden md:block px-5 py-4 text-[10px] font-black tracking-[0.25em] uppercase" style={{ color: "rgba(255,255,255,0.3)" }}>Compare</div>
+        {packages.map((p) => (
+          <div key={p.name} className="px-1 md:px-3 py-3.5 md:py-4 text-center font-black text-white text-[11.5px] md:text-[13px] leading-tight" style={{ fontFamily: "var(--font-geist-sans)" }}>
+            {p.name === "Business System" ? <>Business<span className="hidden md:inline"> System</span></> : p.name}
+          </div>
+        ))}
+      </div>
+      {comparison.map((g) => (
+        <div key={g.group}>
+          <p className="px-4 md:px-5 pt-6 pb-2 text-[10px] font-black tracking-[0.25em] uppercase" style={{ color: "#c9a84c" }}>{g.group}</p>
+          {g.rows.map((r) => (
+            <div key={r.label} className={`${cols} items-center transition-colors duration-150 hover:bg-white/[0.02]`} style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+              <div className="col-span-4 md:col-span-1 px-4 md:px-5 pt-3 md:py-3.5 text-[12.5px] md:text-[13px]" style={{ color: "rgba(255,255,255,0.6)" }}>{r.label}</div>
+              {r.cells.map((c, i) => (
+                <div key={i} className="px-1 md:px-3 pt-1.5 pb-3 md:py-3.5 text-center">
+                  <CellValue cell={c} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -316,7 +484,7 @@ export default function ServicesPage() {
               <a href="#packages" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Packages</a>
             </motion.div>
             <motion.div data-still variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3">
-              {["Free demo first", "£0 upfront", "~2 week turnaround", "You own the site"].map((t) => (
+              {["Free demo first", "Fixed prices", "~2 week turnaround", "You own the site"].map((t) => (
                 <span key={t} className="flex items-center gap-2 px-4 py-1.5 text-sm font-medium" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>
                   <span style={{ color: "#c9a84c" }}>✓</span> {t}
                 </span>
@@ -357,16 +525,16 @@ export default function ServicesPage() {
       {/* Packages */}
       <section id="packages" className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", scrollMarginTop: 40 }}>
         <div className="max-w-6xl mx-auto">
-          <SectionHeading eyebrow="Packages" title="Choose your package" sub="All packages are one-off payments. Monthly retainer is optional — not required." />
+          <SectionHeading eyebrow="Packages" title="Choose your package" sub="A one-off build price, then a rolling monthly plan. Cancel the monthly plan with 30 days' notice." />
           <motion.div data-still
-            className="grid grid-cols-1 md:grid-cols-3 gap-4 md:items-stretch"
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:items-stretch"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-80px" }}
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14 } } }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
           >
             {packages.map((pkg) => (
-              <motion.div data-still key={pkg.name} variants={cardRise} className={pkg.featured ? "md:-my-3" : ""}>
+              <motion.div data-still key={pkg.name} variants={cardRise}>
                 <PackageCard pkg={pkg} />
               </motion.div>
             ))}
@@ -378,38 +546,34 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Add-ons */}
-      <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      {/* Compare */}
+      <section id="compare" className="py-24 md:py-32 px-4 md:px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-5xl mx-auto">
-          <SectionHeading eyebrow="Add-ons" title="Optional extras" sub="Bolt these on to any package to get more out of your new website." />
-          <motion.div data-still
-            className="grid md:grid-cols-3 gap-4"
+          <SectionHeading eyebrow="Compare" title="What's in each package" />
+          <motion.div data-still initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease }}>
+            <ComparisonTable />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Payment terms */}
+      <section className="py-24 md:py-32 px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="max-w-3xl mx-auto">
+          <SectionHeading eyebrow="Payment terms" title="How you pay" size="clamp(24px,4vw,44px)" />
+          <motion.ul data-still
+            style={{ border: "1px solid rgba(255,255,255,0.08)" }}
             initial="hidden"
             whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
+            viewport={{ once: true, margin: "-60px" }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
           >
-            {addons.map((a) => (
-              <motion.div data-still key={a.name} variants={cardRise} className="h-full">
-                <div className="h-full p-6 flex flex-col transition-[transform,border-color] duration-500 ease-out hover:-translate-y-1" style={{ background: "#111", border: a.featured ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.07)", boxShadow: a.featured ? "0 0 30px rgba(201,168,76,0.08)" : "none" }}>
-                  {a.featured && <div className="h-px w-full mb-5" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />}
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <h3 className="font-black text-white" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "16px" }}>{a.name}</h3>
-                    <span className="font-black whitespace-nowrap text-sm" style={{ color: "#c9a84c" }}>{a.price}</span>
-                  </div>
-                  <p className="text-sm leading-relaxed mb-5 flex-1" style={{ color: "rgba(255,255,255,0.45)" }}>{a.description}</p>
-                  <ul className="space-y-2">
-                    {a.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5 text-[12px]" style={{ color: "rgba(255,255,255,0.6)" }}>
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0"><path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
+            {paymentTerms.map((t, i) => (
+              <motion.li data-still key={t.name} variants={fadeUp} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 px-6 py-5" style={{ borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                <span className="font-black text-white text-[15px]" style={{ fontFamily: "var(--font-geist-sans)" }}>{t.name}</span>
+                <span className="text-sm sm:text-right" style={{ color: "rgba(255,255,255,0.55)" }}>{t.terms}</span>
+              </motion.li>
             ))}
-          </motion.div>
+          </motion.ul>
         </div>
       </section>
 

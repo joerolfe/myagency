@@ -4,7 +4,7 @@
 // No database: when a referrer creates their link, Joe is emailed their details and
 // code, which is how a code is matched back to a person.
 
-/** Commission on the referred customer's first payment (upfront fee only, not monthly fees). */
+/** Commission on the referred customer's full build price (not monthly fees or add-ons), paid once they've paid in full. */
 export const COMMISSION_RATE = 0.1;
 
 const VISITOR_KEY = "rbs-referred-by"; // the code a visitor arrived with

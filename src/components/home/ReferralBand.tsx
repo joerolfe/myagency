@@ -21,7 +21,7 @@ export default function ReferralBand() {
               <span style={{ color: "#c9a84c" }}>Earn 10%.</span>
             </h2>
             <p className="mt-3 text-sm md:text-base leading-relaxed max-w-xl" style={{ color: "rgba(255,255,255,0.5)" }}>
-              Send them your referral link. When they become a customer, you get 10% of their first payment, up to £99.90 a referral.
+              Send them your referral link. Once they&apos;ve paid in full, you get 10% of their build price: £75 on a Medium website, from £250 on a Business System.
             </p>
           </div>
           <span

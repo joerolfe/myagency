@@ -26,23 +26,24 @@ const fieldClass =
 const pct = `${Math.round(COMMISSION_RATE * 100)}%`;
 const money = (n: number) => `£${(n * COMMISSION_RATE).toFixed(2).replace(/\.00$/, "")}`;
 
-// What a referrer would earn on each of the current upfront prices.
+// What a referrer would earn on each package's build price. Business System is a from-price.
 const examples = [
-  { label: "Starter website", price: 299 },
-  { label: "Standard website", price: 599 },
-  { label: "Premium website", price: 999 },
-  { label: "Automation bundle setup", price: 350 },
+  { label: "Small", price: 300, from: false },
+  { label: "Medium", price: 750, from: false },
+  { label: "Premium", price: 1350, from: false },
+  { label: "Business System", price: 2500, from: true },
 ];
+const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
 const steps = [
   { n: "01", title: "Get your link", body: "Pop your name and email in below and you'll get your own referral link straight away." },
-  { n: "02", title: "Share it", body: "Send it to any business owner who needs a website or automations: by text, WhatsApp, email, wherever." },
-  { n: "03", title: "Get paid", body: `When they become a customer, you get ${pct} of their first payment, paid straight to your bank.` },
+  { n: "02", title: "Share it", body: "Send it to any business owner who needs a website or business system: by text, WhatsApp, email, wherever." },
+  { n: "03", title: "Get paid", body: `Once they've paid for their build in full, you get ${pct} of the build price, paid straight to your bank.` },
 ];
 
 const terms = [
-  `Commission is ${pct} of the referred customer's first payment: the upfront website price or automation setup fee. Monthly fees aren't included.`,
-  "It's paid by bank transfer within 14 days of their first payment clearing. I'll get in touch for your bank details.",
+  `Commission is ${pct} of the referred customer's full build price: the one-off price of their website or business system. Monthly fees and add-ons, such as automations, aren't included.`,
+  "It's paid once they've paid the build price in full, by bank transfer within 14 days. I'll get in touch for your bank details.",
   "The business must be new to Rolfe Brand Scaling, and must either use your link or give your referral code when they get in touch.",
   "If two people refer the same business, the first referral counts.",
   "You can't refer yourself or your own business.",
@@ -226,7 +227,7 @@ export default function ReferralsPage() {
               <span style={{ color: "#c9a84c" }}>Earn {pct}.</span>
             </h1>
             <p className="text-base md:text-lg leading-relaxed max-w-lg" style={{ color: "rgba(255,255,255,0.5)" }}>
-              Refer someone to Rolfe Brand Scaling and you get {pct} of their first payment when they become a customer.
+              Refer someone to Rolfe Brand Scaling and you get {pct}{" "}of their build price once they&apos;ve paid in full.
               No limit on how many people you refer.
             </p>
 
@@ -239,10 +240,10 @@ export default function ReferralsPage() {
                 {examples.map((x) => (
                   <li key={x.label} className="flex items-baseline justify-between gap-4 px-5 py-3.5" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
                     <span className="text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
-                      {x.label} <span style={{ color: "rgba(255,255,255,0.3)" }}>£{x.price}</span>
+                      {x.label} <span style={{ color: "rgba(255,255,255,0.3)" }}>{x.from ? "from " : ""}{pounds(x.price)}</span>
                     </span>
                     <span className="font-black text-[15px] whitespace-nowrap" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>
-                      {money(x.price)}
+                      {x.from ? "from " : ""}{money(x.price)}
                     </span>
                   </li>
                 ))}

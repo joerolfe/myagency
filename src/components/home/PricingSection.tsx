@@ -13,229 +13,290 @@ const blurUp: Variants = {
 
 const cardStagger: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
 };
 
 const cardIn: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
+  hidden: { opacity: 0, y: 48, scale: 0.97, filter: "blur(10px)" },
+  show: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: { duration: 1.1, ease } },
 };
 
-const websitePackages = [
+const listStagger: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05, delayChildren: 0.35 } },
+};
+
+const featureIn: Variants = {
+  hidden: { opacity: 0, x: -8 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.6, ease } },
+};
+
+type Pkg = {
+  num: string;
+  name: string;
+  price: string;
+  period: string;
+  tag: string | null;
+  description: string;
+  features: string[];
+  featured: boolean;
+};
+
+// Shown in this order, with no "most popular" style badges.
+const websitePackages: Pkg[] = [
   {
     num: "01",
-    name: "Starter",
-    price: "£299",
-    period: "one-off",
+    name: "Business System",
+    price: "From £2,500",
+    period: "+ £250/month",
     tag: null,
-    description: "Get online professionally. Perfect for trades with no website yet.",
-    features: ["1–3 custom pages", "Mobile responsive design", "Contact form", "Google Maps embed", "Basic on-page SEO", "Domain setup assistance"],
+    description: "“Your office, your team and your suppliers in one place.” For firms with staff and bigger contracts.",
+    features: ["Everything in Premium", "Logins for office, engineers and suppliers", "Planner", "Site and project tracking", "Repairs", "Material orders", "Document library with expiry alerts", "Reports"],
     featured: false,
   },
   {
     num: "02",
-    name: "Standard",
-    price: "£599",
-    period: "one-off",
-    tag: "Most Popular",
-    description: "Stand out locally and start winning more enquiries from Google.",
-    features: ["Up to 6 custom pages", "Image & work gallery", "SEO setup — titles, meta, structure", "Google Business profile setup", "Social media links", "Blog-ready structure"],
-    featured: true,
+    name: "Premium",
+    price: "£1,350",
+    period: "+ £129/month",
+    tag: null,
+    description: "“Never lose an enquiry or forget a job.” For sole traders, or an owner plus one.",
+    features: ["Everything in Medium", "Admin system: leads, customers and jobs", "Calendar and to-dos", "Quotes and invoices", "2-step verification and backups", "AI booking chatbot (coming soon)"],
+    featured: false,
   },
   {
     num: "03",
-    name: "Premium",
-    price: "£999",
-    period: "one-off",
+    name: "Medium",
+    price: "£750",
+    period: "+ £49/month",
     tag: null,
-    description: "A complete digital presence that generates enquiries around the clock.",
-    features: ["6+ fully custom pages", "Blog / news section", "Booking or enquiry system", "Full SEO setup & strategy", "Google Analytics setup", "Performance & speed optimisation"],
+    description: "Up to 6 pages with a gallery, reviews, SEO and your Google Business Profile.",
+    features: ["Up to 6 pages", "Gallery", "Reviews", "SEO", "Google Business Profile", "Hosting", "Small monthly changes"],
+    featured: false,
+  },
+  {
+    num: "04",
+    name: "Small",
+    price: "£300",
+    period: "+ £29/month",
+    tag: null,
+    description: "One page with a contact form and hosting.",
+    features: ["One page", "Contact form", "Hosting", "One round of changes"],
     featured: false,
   },
 ];
 
-const automationPackages = [
+// The bundle sits in the middle and is the one that stands out.
+const automationPackages: Pkg[] = [
   {
     num: "01",
     name: "Missed Call Text-Back",
-    price: "£30/mo",
-    period: "+ £125 setup",
+    price: "£125",
+    period: "+ £30/month",
     tag: null,
     description: "Customer calls and you can't answer? They instantly get a text so they don't ring a competitor.",
-    features: ["Instant SMS reply", "Custom message", "Works 24/7", "Call log dashboard"],
+    features: ["Instant text reply", "Custom message", "Works 24/7"],
     featured: false,
   },
   {
     num: "02",
-    name: "Full Bundle",
-    price: "£75/mo",
-    period: "+ £350 setup",
-    tag: "Best Value",
-    description: "Get 3 automations set up together at a reduced rate — the most popular option.",
-    features: ["3 automations included", "Priority support", "Monthly reporting", "Reduced setup fee"],
+    name: "Automation Bundle",
+    price: "£350",
+    period: "+ £75/month",
+    tag: "Save £175",
+    description: "All four automations set up together, for less than buying them one by one.",
+    features: ["Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders"],
     featured: true,
   },
   {
     num: "03",
     name: "Google Review Requests",
-    price: "£25/mo",
-    period: "+ £125 setup",
+    price: "£125",
+    period: "+ £25/month",
     tag: null,
     description: "After every job, your customer automatically gets a text asking for a Google review.",
-    features: ["Auto review requests", "Google & Facebook", "Custom timing", "Response tracking"],
+    features: ["Automatic review requests", "Link ready to tap", "Custom timing"],
     featured: false,
   },
 ];
 
-type Pkg = typeof websitePackages[number];
 
-function PkgCard({ pkg, href }: { pkg: Pkg; href: string }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0, on: false });
-  const [shine, setShine] = useState({ x: 50, y: 50 });
-  const [expanded, setExpanded] = useState(false);
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
+// Each card is five rows: header, description, price, features, button.
+// On desktop the cards use CSS subgrid, so each row lines up across the whole set.
+// The cursor spotlight writes CSS variables straight onto the element: no React
+// re-render on mouse move, so it stays at 60fps.
+function PkgCard({ pkg }: { pkg: Pkg; href: string }) {
+  const gold = "#c9a84c";
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const x = ((e.clientY - r.top) / r.height - 0.5) * -10;
-    const y = ((e.clientX - r.left) / r.width - 0.5) * 10;
-    setTilt({ x, y, on: true });
-    setShine({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
-  const onLeave = () => setTilt({ x: 0, y: 0, on: false });
 
   return (
-    <div style={{ perspective: "1200px" }}>
-      <div
-        ref={cardRef}
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
-        className="relative flex flex-col h-full"
+    <div
+      ref={ref}
+      onPointerMove={onMove}
+      className="pkg-card group relative row-span-5 grid h-full grid-rows-subgrid gap-y-0 p-7"
+      data-featured={pkg.featured || undefined}
+      style={{
+        background: pkg.featured
+          ? "linear-gradient(180deg, rgba(201,168,76,0.07) 0%, rgba(201,168,76,0.015) 40%, #0d0d0d 100%)"
+          : "linear-gradient(180deg, #111111 0%, #0c0c0c 100%)",
+        border: pkg.featured ? "1px solid rgba(201,168,76,0.5)" : "1px solid rgba(255,255,255,0.07)",
+      }}
+    >
+      {/* Spotlight that follows the cursor */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
         style={{
-          background: pkg.featured ? "#0f0f0f" : "#0c0c0c",
-          border: pkg.featured ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.08)",
-          boxShadow: tilt.on
-            ? pkg.featured
-              ? "0 24px 60px rgba(201,168,76,0.3), 0 4px 16px rgba(0,0,0,0.4)"
-              : "0 20px 50px rgba(0,0,0,0.5)"
-            : pkg.featured
-              ? "0 0 40px rgba(201,168,76,0.12)"
-              : "none",
-          transform: tilt.on ? `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateZ(12px)` : "none",
-          transition: tilt.on
-            ? "transform 0.08s ease, box-shadow 0.08s ease"
-            : "transform 0.6s cubic-bezier(0.23,1,0.32,1), box-shadow 0.5s ease",
-          transformStyle: "preserve-3d",
-          // Only while tilting: a permanent layer per card is wasted memory on phones.
-          willChange: tilt.on ? "transform" : "auto",
+          background: `radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(201,168,76,${pkg.featured ? 0.1 : 0.07}), transparent 65%)`,
+        }}
+      />
+      {/* Border glow that follows the cursor (masked to the 1px edge) */}
+      <span
+        aria-hidden
+        className="pkg-edge pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(201,168,76,0.9), rgba(201,168,76,0.15) 45%, transparent 70%)`,
+        }}
+      />
+      {/* Gold hairline across the top; on the featured card a light sweeps along it */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${pkg.featured ? gold : "rgba(201,168,76,0.35)"}, transparent)`,
+          opacity: pkg.featured ? 1 : 0.6,
         }}
       >
-        {/* Shine */}
-        <div
-          className="absolute inset-0 pointer-events-none z-10"
-          style={{
-            background: `radial-gradient(circle at ${shine.x}% ${shine.y}%, rgba(201,168,76,0.10) 0%, transparent 55%)`,
-            opacity: tilt.on ? 1 : 0,
-            transition: tilt.on ? "none" : "opacity 0.4s",
-          }}
-        />
+        {pkg.featured && <span className="pkg-sweep absolute inset-y-0 w-1/3" />}
+      </span>
 
-        {/* Top gold bar on featured */}
-        {pkg.featured && (
-          <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, transparent, #c9a84c, transparent)" }} />
-        )}
-
-        <div className="flex flex-col flex-1 p-6">
-          {/* Number + tag row */}
-          <div className="flex items-center justify-between mb-5">
-            <span className="text-[11px] font-bold tracking-[0.3em]" style={{ color: "rgba(201,168,76,0.4)" }}>{pkg.num}</span>
-            {pkg.tag && (
-              <span className="text-[9px] font-black tracking-[0.2em] uppercase px-2.5 py-1" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
-                {pkg.tag}
-              </span>
-            )}
-          </div>
-
-          {/* Name + price */}
-          <div className="mb-4">
-            <h3
-              className="font-black text-white leading-none mb-3"
-              style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(20px, 2.2vw, 26px)", letterSpacing: "-0.03em" }}
-            >
-              {pkg.name}
-            </h3>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-black text-2xl" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans), sans-serif", letterSpacing: "-0.03em" }}>
-                {pkg.price}
-              </span>
-              <span className="text-[11px]" style={{ color: "rgba(255,255,255,0.3)" }}>{pkg.period}</span>
-            </div>
-          </div>
-
-          {/* Description */}
-          <p className="text-[12px] leading-relaxed mb-5 flex-1" style={{ color: "rgba(255,255,255,0.45)" }}>
-            {pkg.description}
-          </p>
-
-          {/* Expandable features */}
-          <div
-            className="overflow-hidden"
-            style={{
-              maxHeight: expanded ? `${pkg.features.length * 36 + 16}px` : "0px",
-              transition: "max-height 0.35s cubic-bezier(0.23,1,0.32,1)",
-            }}
+      {/* 1. Header */}
+      <div className="relative">
+        <div className="mb-6 flex h-6 items-center justify-between">
+          <span
+            className="text-[11px] font-semibold tracking-[0.3em] tabular-nums transition-colors duration-500 group-hover:text-[#c9a84c]"
+            style={{ color: "rgba(201,168,76,0.55)" }}
           >
-            <ul className="flex flex-col gap-2 mb-4 pt-1">
-              {pkg.features.map((f) => (
-                <li key={f} className="flex items-center gap-2.5 text-[12px]" style={{ color: "rgba(255,255,255,0.65)" }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0">
-                    <path d="M2.5 6L5 8.5L9.5 4" stroke="#c9a84c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col gap-2 mt-auto pt-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className="w-full py-2.5 text-[11px] font-bold tracking-[0.15em] uppercase transition-all duration-200"
-              style={{ color: expanded ? "#c9a84c" : "rgba(255,255,255,0.35)" }}
+            {pkg.num}
+          </span>
+          {pkg.tag && (
+            <span
+              className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]"
+              style={{ background: "rgba(201,168,76,0.12)", color: gold, border: "1px solid rgba(201,168,76,0.35)" }}
             >
-              {expanded ? "Hide details ↑" : "What's included ↓"}
-            </button>
-            <Link
-              href="/contact"
-              className="group relative w-full py-3 text-[12px] font-black tracking-wide text-center overflow-hidden"
-              style={pkg.featured
-                ? { background: "#c9a84c", color: "#0a0a0a" }
-                : { border: "1px solid rgba(255,255,255,0.15)", color: "white" }
-              }
-            >
-              <span className="relative z-10">Get Started →</span>
-              {!pkg.featured && (
-                <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out" style={{ background: "#c9a84c" }} />
-              )}
-              {!pkg.featured && (
-                <span className="absolute inset-0 z-10 flex items-center justify-center text-[#0a0a0a] font-black text-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-100">
-                  Get Started →
-                </span>
-              )}
-            </Link>
-          </div>
+              {pkg.tag}
+            </span>
+          )}
         </div>
+        <h3
+          className="font-bold leading-tight text-white"
+          style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "20px", letterSpacing: "-0.02em" }}
+        >
+          {pkg.name}
+        </h3>
+      </div>
+
+      {/* 2. Description */}
+      <p
+        className="relative pt-3 text-[13px] leading-relaxed transition-colors duration-500 group-hover:text-white/65"
+        style={{ color: "rgba(255,255,255,0.5)" }}
+      >
+        {pkg.description}
+      </p>
+
+      {/* 3. Price */}
+      <div className="relative mt-6 pt-6">
+        {/* Divider that fills with gold on hover */}
+        <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: "rgba(255,255,255,0.07)" }} />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+          style={{ background: "linear-gradient(90deg, rgba(201,168,76,0.7), rgba(201,168,76,0))" }}
+        />
+        <div
+          className="whitespace-nowrap font-bold leading-none text-white"
+          style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "34px", letterSpacing: "-0.035em" }}
+        >
+          {pkg.price}
+        </div>
+        <div className="mt-2 text-[12px] tracking-wide" style={{ color: "rgba(255,255,255,0.4)" }}>
+          {pkg.period}
+        </div>
+      </div>
+
+      {/* 4. Features */}
+      <motion.ul
+        data-still
+        className="relative flex flex-col gap-3 pt-6 pb-8"
+        variants={listStagger}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-40px" }}
+      >
+        {pkg.features.map((f) => (
+          <motion.li
+            data-still
+            key={f}
+            variants={featureIn}
+            className="flex items-start gap-3 text-[13px] leading-snug"
+            style={{ color: "rgba(255,255,255,0.72)" }}
+          >
+            <span
+              className="mt-[1px] flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full transition-colors duration-500 group-hover:bg-[rgba(201,168,76,0.2)]"
+              style={{ background: "rgba(201,168,76,0.12)" }}
+            >
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+                <path d="M2.5 6L5 8.5L9.5 4" stroke={gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            {f}
+          </motion.li>
+        ))}
+      </motion.ul>
+
+      {/* 5. Button: gold wipes in from the left, arrow glides forward */}
+      <div className="relative self-end">
+        <Link
+          href="/contact"
+          className={`pkg-btn relative flex w-full items-center justify-center gap-2 overflow-hidden py-3.5 text-[12px] font-bold uppercase tracking-[0.14em] ${
+            pkg.featured ? "text-[#0a0a0a]" : "text-white"
+          }`}
+          style={
+            pkg.featured
+              ? { background: gold }
+              : { boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14)" }
+          }
+        >
+          {pkg.featured ? (
+            <span aria-hidden className="pkg-btn-sheen absolute inset-y-0 -left-1/2 w-1/3" />
+          ) : (
+            <span
+              aria-hidden
+              className="pkg-btn-fill absolute inset-0 origin-left scale-x-0"
+              style={{ background: gold }}
+            />
+          )}
+          <span className="pkg-btn-label relative z-10">Get Started</span>
+          <span aria-hidden className="pkg-btn-arrow relative z-10">→</span>
+        </Link>
       </div>
     </div>
   );
 }
 
-function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
+function MobileCarousel({ items, href, start = 0 }: { items: Pkg[]; href: string; start?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(start);
 
   // Scroll position that puts card i in the middle of the strip. The strip is
   // position: relative, so each card's offsetLeft is measured from the strip itself.
@@ -250,8 +311,8 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
     const el = ref.current;
     if (!el) return;
 
-    // Open on the middle card (the featured one), with a sliver of each neighbour showing.
-    el.scrollLeft = centreOf(1);
+    // Open on the starting card, with a sliver of its neighbours showing.
+    el.scrollLeft = centreOf(start);
 
     // The active dot follows whichever card is nearest the middle.
     let frame = 0;
@@ -270,17 +331,17 @@ function MobileCarousel({ items, href }: { items: Pkg[]; href: string }) {
       cancelAnimationFrame(frame);
       el.removeEventListener("scroll", onScroll);
     };
-  }, [items.length]);
+  }, [items.length, start]);
 
   return (
     <div className="md:hidden">
       <div
         ref={ref}
-        className="relative -mx-6 flex gap-3 overflow-x-auto px-6 pt-2 pb-4 scrollbar-hide"
+        className="relative -mx-6 flex items-stretch gap-3 overflow-x-auto px-6 pt-2 pb-4 scrollbar-hide"
         style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
         {items.map((pkg) => (
-          <div key={pkg.name} className="flex-shrink-0 w-[80vw] max-w-[330px]" style={{ scrollSnapAlign: "center" }}>
+          <div key={pkg.name} className="grid flex-shrink-0 w-[80vw] max-w-[330px]" style={{ scrollSnapAlign: "center" }}>
             <PkgCard pkg={pkg} href={href} />
           </div>
         ))}
@@ -343,14 +404,14 @@ export default function PricingSection() {
 
           {/* Desktop grid */}
           <motion.div data-still
-            className="hidden md:grid md:grid-cols-3 gap-4"
+            className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-5"
             variants={cardStagger}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
           >
             {websitePackages.map((pkg) => (
-              <motion.div data-still key={pkg.name} variants={cardIn}>
+              <motion.div data-still key={pkg.name} variants={cardIn} className="row-span-5 grid grid-rows-subgrid gap-y-0">
                 <PkgCard pkg={pkg} href="/services" />
               </motion.div>
             ))}
@@ -373,18 +434,18 @@ export default function PricingSection() {
         <div>
           <SectionHeader label="Automations" title="AI Systems" />
 
-          <MobileCarousel items={automationPackages} href="/automations" />
+          <MobileCarousel items={automationPackages} href="/automations" start={1} />
 
           {/* Desktop grid */}
           <motion.div data-still
-            className="hidden md:grid md:grid-cols-[1fr_1.12fr_1fr] gap-4 items-center"
+            className="hidden md:grid md:grid-cols-3 gap-x-5 gap-y-5"
             variants={cardStagger}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
           >
             {automationPackages.map((pkg) => (
-              <motion.div data-still key={pkg.name} variants={cardIn}>
+              <motion.div data-still key={pkg.name} variants={cardIn} className="row-span-5 grid grid-rows-subgrid gap-y-0">
                 <PkgCard pkg={pkg} href="/automations" />
               </motion.div>
             ))}

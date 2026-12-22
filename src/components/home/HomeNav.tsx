@@ -73,10 +73,10 @@ const menuLinks = [
 ];
 
 const servicePanels = [
-  { number: "01", title: "Website\nDesign", desc: "Custom-built sites that convert visitors into customers.", price: "From £299", href: "/services" },
-  { number: "02", title: "AI\nAutomations", desc: "Smart systems that handle follow-ups and reviews automatically.", price: "From £25/mo", href: "/automations" },
-  { number: "03", title: "Growth\nRetainer", desc: "Ongoing support, SEO and optimisation to keep growing.", price: "From £35/mo", href: "/services" },
-  { number: "04", title: "Free\nDemo", desc: "See your new website before you spend a single penny.", price: "£0 upfront", href: "/contact" },
+  { number: "01", title: "Website\nDesign", desc: "Custom-built sites that convert visitors into customers.", price: "From £300", href: "/services" },
+  { number: "02", title: "AI\nAutomations", desc: "Smart systems that handle follow-ups and reviews automatically.", price: "From £125 + £25/mo", href: "/automations" },
+  { number: "03", title: "Business\nSystem", desc: "Your office, your team and your suppliers in one place.", price: "From £2,500", href: "/services" },
+  { number: "04", title: "Free\nDemo", desc: "See a demo of your new website before you decide.", price: "Free, no obligation", href: "/contact" },
 ];
 
 function TiltPanel({ panel }: { panel: typeof servicePanels[0] }) {

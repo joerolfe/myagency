@@ -94,9 +94,16 @@ export default function Hero() {
       ref={sectionRef}
       // Height comes from CSS so phones get the one-screen hero before any script runs.
       className="relative h-[175svh] lite:h-[100svh]"
-      style={{ height: reduceMotion ? "100svh" : undefined, background: "#0a0a0a" }}
+      // isolation: the hero's 3D layers stack only among themselves, never over later sections.
+      style={{ height: reduceMotion ? "100svh" : undefined, background: "#0a0a0a", isolation: "isolate" }}
     >
-      <div className="sticky top-0 overflow-hidden" style={{ height: "100svh" }}>
+      {/* Safari: overflow alone doesn't clip 3D-transformed children of a sticky element, so they
+          can paint over the rest of the page after it scrolls away. contain: paint plus its own
+          compositing layer keeps every 3D piece inside this box. */}
+      <div
+        className="sticky top-0 overflow-hidden"
+        style={{ height: "100svh", contain: "paint", transform: "translateZ(0)", WebkitTransform: "translateZ(0)" }}
+      >
         {/* Soft gold pool of light behind the device */}
         <motion.div
           className="absolute inset-0 pointer-events-none"
