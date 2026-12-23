@@ -21,13 +21,20 @@ const blurUp: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
 };
 
+// Step photos from Pexels (free to use). Served at the size the screen needs: sharp on retina, light on phones.
+const photoUrl = (id: number, w: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+const photo = (id: number) => photoUrl(id, 1400);
+const photoSet = (id: number) => [800, 1200, 1600, 2000].map((w) => `${photoUrl(id, w)} ${w}w`).join(", ");
+
 const steps = [
   {
     n: "01",
     title: "Discovery",
     description: "I research your business and identify exactly what's holding you back — before we've even spoken.",
     tag: "Free",
-    img: "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=600&q=80",
+    img: photo(4238517),
+    srcSet: photoSet(4238517),
+    pos: "center 12%",
     category: "Research & Planning",
     longDesc: "Before I write a single line of code, I spend time getting to know your business, your competitors, and your customers. This means I'm building something that actually works for your market.",
     details: [
@@ -42,7 +49,9 @@ const steps = [
     title: "Free Demo",
     description: "I build a working demo of your new website at no cost — you see it before anything is agreed or paid.",
     tag: "No obligation",
-    img: "https://images.unsplash.com/photo-1618788372246-79faff0c3742?auto=format&fit=crop&w=600&q=80",
+    img: photo(9333180),
+    srcSet: photoSet(9333180),
+    pos: "center 45%",
     category: "Design & Build",
     longDesc: "You get to see a fully working website before you spend a single penny. Not a mockup or a wireframe — an actual, live site you can click around. If you don't love it, you walk away with no invoice and no awkward conversation.",
     details: [
@@ -57,7 +66,8 @@ const steps = [
     title: "Review Together",
     description: "We meet in person or on a call. I walk you through the demo and make any changes you want.",
     tag: "In person or video",
-    img: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=600&q=80",
+    img: photo(37880101),
+    srcSet: photoSet(37880101),
     category: "Collaboration",
     longDesc: "Once the demo is ready, we sit down together — in person if you're local, or on a video call. I walk you through every page, explain the decisions I made, and we work through any changes you want. No rush.",
     details: [
@@ -72,7 +82,8 @@ const steps = [
     title: "Build & Launch",
     description: "You approve it and I build the full site, set up hosting, domain and go live — fully handled.",
     tag: "Fully managed",
-    img: "https://images.unsplash.com/photo-1550439062-609e1531270e?auto=format&fit=crop&w=600&q=80",
+    img: photo(6424584),
+    srcSet: photoSet(6424584),
     category: "Development & Launch",
     longDesc: "Once you're happy with the demo, I build out the full site, set up your hosting and domain, connect your email, and take it live. Everything is handled — you don't need to deal with any of the technical side.",
     details: [
@@ -87,7 +98,8 @@ const steps = [
     title: "Ongoing Support",
     description: "Hosting and small changes on a rolling monthly plan. You focus on the business, I handle the tech.",
     tag: `From ${gbp(PACKAGES.small.monthly)}/month`,
-    img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80",
+    img: photo(1100447),
+    srcSet: photoSet(1100447),
     category: "Maintenance & Growth",
     longDesc: "Your website isn't a one-off job — it needs to stay online and up to date. Every package comes with a monthly plan that covers hosting, and from Medium up, small changes too.",
     details: [
@@ -219,10 +231,12 @@ function StepRow({
         >
           <motion.img
             src={step.img}
+            srcSet={step.srcSet}
+            sizes="(min-width: 1024px) 45vw, 100vw"
             alt=""
             loading="lazy"
             className="absolute left-0 w-full object-cover transition-[filter] duration-700 group-hover:brightness-110"
-            style={{ top: "-10%", height: "120%", y: lite ? 0 : imgY }}
+            style={{ top: "-10%", height: "120%", y: lite ? 0 : imgY, objectPosition: step.pos }}
           />
           <div
             className="absolute inset-0"
@@ -431,7 +445,7 @@ export default function ProcessSection() {
               {/* Image banner */}
               <div className="relative flex-shrink-0" style={{ height: 160 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={steps[active].img} alt={steps[active].title} className="absolute inset-0 w-full h-full object-cover" />
+                <img src={steps[active].img} srcSet={steps[active].srcSet} sizes="(min-width: 768px) 40vw, 100vw" alt={steps[active].title} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: steps[active].pos }} />
                 <div className="absolute inset-0" style={{ background: "linear-gradient(to top, #0f0f0f 0%, transparent 60%)" }} />
                 <div className="absolute bottom-4 left-5 flex items-center gap-3">
                   <span className="text-[9px] font-black tracking-[0.25em] uppercase px-2.5 py-1" style={{ background: "rgba(201,168,76,0.15)", color: "#c9a84c", border: "1px solid rgba(201,168,76,0.3)" }}>
@@ -486,7 +500,7 @@ export default function ProcessSection() {
                 <div className="flex flex-col md:flex-row" style={{ maxHeight: "calc(100vh - 122px)" }}>
                   <div className="relative md:w-[42%] flex-shrink-0" style={{ minHeight: "220px" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={steps[active].img} alt={steps[active].title} className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={steps[active].img} srcSet={steps[active].srcSet} sizes="(min-width: 768px) 40vw, 100vw" alt={steps[active].title} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: steps[active].pos }} />
                     <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 100%)" }} />
                     <div className="absolute inset-0" style={{ background: "linear-gradient(to right, transparent 60%, #0f0f0f 100%)" }} />
                     <div className="absolute top-6 left-6">
