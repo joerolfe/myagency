@@ -46,7 +46,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-4 right-4 md:bottom-8 md:right-8 z-40 group flex items-center justify-center gap-2.5 w-12 h-12 md:w-auto md:h-auto md:px-4 md:py-3"
+      className="whatsapp-fab fixed bottom-4 right-4 md:bottom-8 md:right-8 z-40 group flex items-center justify-center gap-2.5 w-12 h-12 md:w-auto md:h-auto md:px-4 md:py-3"
       style={{
         background: "#0a0a0a",
         border: "1px solid rgba(201,168,76,0.4)",

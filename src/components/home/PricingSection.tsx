@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
+import { AUTOMATIONS, BUNDLE, BUNDLE_SAVINGS, PACKAGES, gbp, monthlyLabel, upfrontLabel } from "@/lib/pricing";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -46,9 +47,9 @@ type Pkg = {
 const websitePackages: Pkg[] = [
   {
     num: "01",
-    name: "Business System",
-    price: "From £2,500",
-    period: "+ £250/month",
+    name: PACKAGES.businessSystem.name,
+    price: upfrontLabel("businessSystem"),
+    period: monthlyLabel("businessSystem"),
     tag: null,
     description: "“Your office, your team and your suppliers in one place.” For firms with staff and bigger contracts.",
     features: ["Everything in Premium", "Logins for office, engineers and suppliers", "Planner", "Site and project tracking", "Repairs", "Material orders", "Document library with expiry alerts", "Reports"],
@@ -56,9 +57,9 @@ const websitePackages: Pkg[] = [
   },
   {
     num: "02",
-    name: "Premium",
-    price: "£1,350",
-    period: "+ £129/month",
+    name: PACKAGES.premium.name,
+    price: upfrontLabel("premium"),
+    period: monthlyLabel("premium"),
     tag: null,
     description: "“Never lose an enquiry or forget a job.” For sole traders, or an owner plus one.",
     features: ["Everything in Medium", "Admin system: leads, customers and jobs", "Calendar and to-dos", "Quotes and invoices", "2-step verification and backups", "AI booking chatbot (coming soon)"],
@@ -66,9 +67,9 @@ const websitePackages: Pkg[] = [
   },
   {
     num: "03",
-    name: "Medium",
-    price: "£750",
-    period: "+ £49/month",
+    name: PACKAGES.medium.name,
+    price: upfrontLabel("medium"),
+    period: monthlyLabel("medium"),
     tag: null,
     description: "Up to 6 pages with a gallery, reviews, SEO and your Google Business Profile.",
     features: ["Up to 6 pages", "Gallery", "Reviews", "SEO", "Google Business Profile", "Hosting", "Small monthly changes"],
@@ -76,9 +77,9 @@ const websitePackages: Pkg[] = [
   },
   {
     num: "04",
-    name: "Small",
-    price: "£300",
-    period: "+ £29/month",
+    name: PACKAGES.small.name,
+    price: upfrontLabel("small"),
+    period: monthlyLabel("small"),
     tag: null,
     description: "One page with a contact form and hosting.",
     features: ["One page", "Contact form", "Hosting", "One round of changes"],
@@ -90,9 +91,9 @@ const websitePackages: Pkg[] = [
 const automationPackages: Pkg[] = [
   {
     num: "01",
-    name: "Missed Call Text-Back",
-    price: "£125",
-    period: "+ £30/month",
+    name: AUTOMATIONS[0].title,
+    price: gbp(AUTOMATIONS[0].setup),
+    period: `+ ${gbp(AUTOMATIONS[0].monthly)}/month`,
     tag: null,
     description: "Customer calls and you can't answer? They instantly get a text so they don't ring a competitor.",
     features: ["Instant text reply", "Custom message", "Works 24/7"],
@@ -100,19 +101,19 @@ const automationPackages: Pkg[] = [
   },
   {
     num: "02",
-    name: "Automation Bundle",
-    price: "£350",
-    period: "+ £75/month",
-    tag: "Save £175",
+    name: BUNDLE.name,
+    price: gbp(BUNDLE.setup),
+    period: `+ ${gbp(BUNDLE.monthly)}/month`,
+    tag: `Save ${gbp(BUNDLE_SAVINGS.setup)}`,
     description: "All four automations set up together, for less than buying them one by one.",
-    features: ["Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders"],
+    features: AUTOMATIONS.map((a) => a.title),
     featured: true,
   },
   {
     num: "03",
-    name: "Google Review Requests",
-    price: "£125",
-    period: "+ £25/month",
+    name: AUTOMATIONS[1].title,
+    price: gbp(AUTOMATIONS[1].setup),
+    period: `+ ${gbp(AUTOMATIONS[1].monthly)}/month`,
     tag: null,
     description: "After every job, your customer automatically gets a text asking for a Google review.",
     features: ["Automatic review requests", "Link ready to tap", "Custom timing"],

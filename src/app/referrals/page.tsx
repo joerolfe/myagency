@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { PACKAGES, gbp } from "@/lib/pricing";
 import Link from "next/link";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
@@ -27,13 +28,12 @@ const pct = `${Math.round(COMMISSION_RATE * 100)}%`;
 const money = (n: number) => `£${(n * COMMISSION_RATE).toFixed(2).replace(/\.00$/, "")}`;
 
 // What a referrer would earn on each package's build price. Business System is a from-price.
-const examples = [
-  { label: "Small", price: 300, from: false },
-  { label: "Medium", price: 750, from: false },
-  { label: "Premium", price: 1350, from: false },
-  { label: "Business System", price: 2500, from: true },
-];
-const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
+const examples = (["small", "medium", "premium", "businessSystem"] as const).map((id) => ({
+  label: PACKAGES[id].name,
+  price: PACKAGES[id].upfront,
+  from: Boolean(PACKAGES[id].from),
+}));
+const pounds = gbp;
 
 const steps = [
   { n: "01", title: "Get your link", body: "Pop your name and email in below and you'll get your own referral link straight away." },
@@ -174,8 +174,10 @@ export default function ReferralsPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("loading");
     const data = new FormData(e.currentTarget);
+    // Spam trap: people never see this box, so if it's ticked a bot filled the form in.
+    if (data.get("botcheck")) return;
+    setStatus("loading");
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const code = makeCode(name);
@@ -258,6 +260,9 @@ export default function ReferralsPage() {
               <YourLink referrer={referrer} onReset={reset} />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div aria-hidden="true" className="absolute w-px h-px overflow-hidden" style={{ left: -9999 }}>
+                  <label>Leave this box empty<input type="checkbox" name="botcheck" tabIndex={-1} /></label>
+                </div>
                 <div>
                   <p className="font-black text-white text-xl" style={{ fontFamily: "var(--font-geist-sans)", letterSpacing: "-0.02em" }}>Get your referral link</p>
                   <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.4)" }}>Takes ten seconds. I&apos;ll use these details to pay you.</p>

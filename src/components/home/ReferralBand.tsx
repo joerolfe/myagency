@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { PACKAGES, gbp } from "@/lib/pricing";
+import { COMMISSION_RATE } from "@/lib/referral";
+
+const pct = `${Math.round(COMMISSION_RATE * 100)}%`;
+const commission = (price: number) => gbp(Math.round(price * COMMISSION_RATE * 100) / 100);
 
 /** Homepage strip pointing existing customers (and anyone else) to the referral scheme. Static. */
 export default function ReferralBand() {
@@ -18,10 +23,10 @@ export default function ReferralBand() {
               style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(26px, 3.4vw, 44px)", letterSpacing: "-0.04em", lineHeight: 1.05 }}
             >
               Know a business that needs a website?{" "}
-              <span style={{ color: "#c9a84c" }}>Earn 10%.</span>
+              <span style={{ color: "#c9a84c" }}>Earn {pct}.</span>
             </h2>
             <p className="mt-3 text-sm md:text-base leading-relaxed max-w-xl" style={{ color: "rgba(255,255,255,0.5)" }}>
-              Send them your referral link. Once they&apos;ve paid in full, you get 10% of their build price: £75 on a Medium website, from £250 on a Business System.
+              Send them your referral link. Once they&apos;ve paid in full, you get {pct} of their build price: {commission(PACKAGES.medium.upfront)} on a Medium website, from {commission(PACKAGES.businessSystem.upfront)} on a Business System.
             </p>
           </div>
           <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { PACKAGES } from "@/lib/pricing";
 import {
   motion,
   useReducedMotion,
@@ -40,8 +41,8 @@ const heroStagger: Variants = {
 };
 
 const stats = [
-  { to: 48, suffix: "hrs", label: "Average site turnaround" },
-  { to: 300, prefix: "£", label: "Websites from" },
+  { to: 0, text: "Agreed", label: "Go-live date, before we start" },
+  { to: PACKAGES.small.upfront, prefix: "£", label: "Websites from" },
   { to: 100, suffix: "%", label: "Satisfaction or walk away" },
   { to: 3, label: "Brands owned & operated" },
 ];
@@ -61,12 +62,12 @@ const values = [
     body: "I explain everything in plain English. You'll always know what I'm doing, why I'm doing it, and what it means for your business.",
   },
   {
-    title: "You own everything",
-    body: "Your domain, your hosting, your code. If we ever stop working together, you walk away with the whole site — no strings attached.",
+    title: "You own your site and data",
+    body: "You own your website, content and data. On Premium and Business System, I own the underlying admin or business system software and license it to you while your monthly plan is paid.",
   },
   {
     title: "Speed without cutting corners",
-    body: "Most demos are ready in 48 hours. That doesn't mean rushed — it means I don't waste your time or mine on unnecessary back-and-forth.",
+    body: "Most website demos are ready in 48 hours. That doesn't mean rushed — it means I don't waste your time or mine on unnecessary back-and-forth.",
   },
 ];
 
@@ -408,7 +409,7 @@ export default function AboutPage() {
                 className="font-black leading-none mb-3"
                 style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(36px, 4.6vw, 64px)", letterSpacing: "-0.045em", color: "#c9a84c", fontVariantNumeric: "tabular-nums" }}
               >
-                <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} duration={1600} />
+                {"text" in s && s.text ? s.text : <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} duration={1600} />}
               </p>
               <p className="text-[12px] leading-snug pr-2" style={{ color: "rgba(255,255,255,0.4)" }}>{s.label}</p>
             </motion.div>

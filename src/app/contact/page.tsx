@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import { normaliseCode, readVisitorCode } from "@/lib/referral";
+import { describe, selectionFromQuery, type Selection } from "@/lib/pricing";
 
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
 
@@ -23,15 +24,9 @@ const fadeUp: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
 
-// Required text fields, counted toward the form's progress bar.
-const REQUIRED_TEXT_FIELDS = ["name", "businessName", "email", "message"];
-
 const fieldClass =
-  "w-full text-sm px-4 py-3 outline-none text-white placeholder:text-white/25 bg-[#0a0a0a] border border-white/10 " +
+  "w-full text-[15px] px-4 py-3.5 outline-none text-white placeholder:text-white/25 bg-[#0a0a0a] border border-white/10 " +
   "transition-[border-color,box-shadow] duration-200 hover:border-white/20 focus:border-[#c9a84c] focus:shadow-[0_0_0_3px_rgba(201,168,76,0.12)]";
-
-const toggleClass =
-  "px-4 py-2.5 text-[11px] font-black tracking-wide uppercase transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.96]";
 
 const trustPoints = [
   "Free mockup — see it before you pay a penny",
@@ -40,102 +35,92 @@ const trustPoints = [
   "Plain English, no jargon, no hard sell",
 ];
 
-function ToggleGroup({ label, name, options, value, onChange, required, showError }: {
-  label: string; name: string; options: string[]; value: string | null;
-  onChange: (v: string) => void; required?: boolean; showError?: boolean;
-}) {
-  const invalid = required && showError && !value;
+// ── The questions ───────────────────────────────────────────────────────────
+
+const NEEDS = ["Website", "Automations", "Website + admin system", "Business system", "Not sure"] as const;
+// Question 1 takes more than one answer: one kind of build, plus automations if wanted.
+const BUILDS = ["Website", "Website + admin system", "Business system"];
+
+/** Applies a tap on question 1: builds replace each other, Automations adds on, "Not sure" stands alone. */
+function toggleNeed(current: string[], option: string): string[] {
+  if (current.includes(option)) return current.filter((o) => o !== option);
+  if (option === "Not sure") return ["Not sure"];
+  const rest = current.filter((o) => o !== "Not sure" && !(BUILDS.includes(option) && BUILDS.includes(o)));
+  // Keep the order the options are listed in, so the email reads "Website + Automations".
+  return NEEDS.filter((o) => [...rest, option].includes(o));
+}
+const BUSINESS_TYPES = ["Plumbing & heating", "Electrical", "Roofing", "Building", "Garage / mechanic", "Barber / salon", "Cleaning", "Other"];
+const TIMELINES = ["ASAP", "Next month", "Just exploring"];
+const STEPS = ["What do you need?", "What kind of business?", "When do you want to start?", "Your details", "Anything else?"];
+
+// What a link can preselect: /contact?need=automations, ?need=business-system, or a calculator quote.
+function needFromLink(search: string, quote: Selection | null): string[] {
+  if (quote) return [quote.admin ? "Website + admin system" : "Website", ...(quote.automations.length ? ["Automations"] : [])];
+  const need = new URLSearchParams(search).get("need");
+  if (need === "automations") return ["Automations"];
+  if (need === "business-system") return ["Business system"];
+  if (need === "website") return ["Website"];
+  return [];
+}
+
+// The page's query string, read without a hydration mismatch (empty on the server).
+const noopSubscribe = () => () => {};
+const useSearch = () => useSyncExternalStore(noopSubscribe, () => window.location.search, () => "");
+
+const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const looksLikePhone = (v: string) => v.replace(/\D/g, "").length >= 10;
+
+/** One answer on a tap-to-answer screen. */
+function Option({ label, selected, onPick, multi = false }: { label: string; selected: boolean; onPick: () => void; multi?: boolean }) {
   return (
-    <div id={`field-${name}`}>
-      <label className="block text-[11px] font-black tracking-[0.15em] uppercase mb-3" style={{ color: invalid ? "#ef4444" : "rgba(255,255,255,0.4)" }}>
-        {label}{required && <span className="ml-1" style={{ color: "#c9a84c" }}>*</span>}
-        {invalid && <span className="ml-2 normal-case tracking-normal font-bold">Please choose one</span>}
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {options.map((opt) => (
-          <button key={opt} type="button" onClick={() => onChange(value === opt ? "" : opt)}
-            className={toggleClass}
-            style={{
-              background: value === opt ? "#c9a84c" : "transparent",
-              color: value === opt ? "#0a0a0a" : "rgba(255,255,255,0.55)",
-              border: value === opt ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </div>
-      <input type="hidden" name={name} value={value ?? ""} />
-    </div>
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={selected}
+      className="group w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold transition-[background-color,border-color,color] duration-200 hover:border-white/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a84c]"
+      style={{
+        background: selected ? "#c9a84c" : "transparent",
+        color: selected ? "#0a0a0a" : "rgba(255,255,255,0.85)",
+        border: selected ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
+      }}
+    >
+      {label}
+      {multi ? (
+        // Tick box: this answer can be combined with others
+        <span aria-hidden="true" className="flex-shrink-0 w-5 h-5 flex items-center justify-center" style={{ border: `1px solid ${selected ? "#0a0a0a" : "rgba(255,255,255,0.3)"}` }}>
+          {selected && (
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 4" stroke="#0a0a0a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          )}
+        </span>
+      ) : (
+        <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: selected ? "#0a0a0a" : "rgba(255,255,255,0.3)" }}>→</span>
+      )}
+    </button>
   );
 }
 
-function MultiToggleGroup({ label, name, options, values, onChange, exclusiveOption }: {
-  label: string; name: string; options: string[]; values: string[];
-  onChange: (v: string[]) => void; exclusiveOption?: string;
-}) {
-  const toggle = (opt: string) => {
-    if (opt === exclusiveOption) {
-      // Picking the exclusive option ("Not sure yet") clears everything else —
-      // clicking it again while it's the only one selected clears it too.
-      onChange(values.includes(opt) && values.length === 1 ? [] : [opt]);
-      return;
-    }
-    // Picking any other option drops the exclusive one, then toggles normally.
-    const rest = values.filter((v) => v !== exclusiveOption);
-    onChange(rest.includes(opt) ? rest.filter((v) => v !== opt) : [...rest, opt]);
-  };
-  return (
-    <div>
-      <label className="block text-[11px] font-black tracking-[0.15em] uppercase mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>
-        {label}
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {options.map((opt) => (
-          <button key={opt} type="button" onClick={() => toggle(opt)}
-            className={toggleClass}
-            style={{
-              background: values.includes(opt) ? "#c9a84c" : "transparent",
-              color: values.includes(opt) ? "#0a0a0a" : "rgba(255,255,255,0.55)",
-              border: values.includes(opt) ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </div>
-      <input type="hidden" name={name} value={values.join(", ")} />
-    </div>
-  );
-}
-
-function InputField({ label, name, type = "text", placeholder, required = false, autoComplete }: {
-  label: string; name: string; type?: string; placeholder: string; required?: boolean; autoComplete?: string;
+function Field({ label, name, value, onChange, type = "text", placeholder, autoComplete, required = false, invalid = false, inputMode }: {
+  label: string; name: string; value: string; onChange: (v: string) => void; type?: string; placeholder: string;
+  autoComplete?: string; required?: boolean; invalid?: boolean; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+      <label htmlFor={`f-${name}`} className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: invalid ? "#ef4444" : "rgba(255,255,255,0.45)" }}>
         {label}{required && <span className="ml-1" style={{ color: "#c9a84c" }}>*</span>}
       </label>
       <input
-        type={type}
+        id={`f-${name}`}
         name={name}
-        required={required}
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         placeholder={placeholder}
+        aria-invalid={invalid || undefined}
         className={fieldClass}
+        style={invalid ? { borderColor: "#ef4444" } : undefined}
       />
-    </div>
-  );
-}
-
-/** Small numbered divider that splits the form into three easy steps. */
-function FormStep({ n, title }: { n: string; title: string }) {
-  return (
-    <div className="flex items-center gap-3 pt-1">
-      <span className="text-[11px] font-black tracking-[0.2em]" style={{ color: "#c9a84c" }}>{n}</span>
-      <span className="text-[11px] font-black tracking-[0.2em] uppercase text-white">{title}</span>
-      <span className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
     </div>
   );
 }
@@ -157,77 +142,91 @@ function TrustList() {
 
 export default function ContactPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [hasWebsite, setHasWebsite] = useState<string | null>(null);
-  const [service, setService] = useState<string | null>(null);
-  const [budget, setBudget] = useState<string | null>(null);
-  const [pkg, setPkg] = useState<string | null>(null);
-  const [source, setSource] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+
+  // A calculator quote or a ?need= link can arrive with the first answer already chosen.
+  const search = useSearch();
+  const quote = selectionFromQuery(search);
+  const linkedNeed = needFromLink(search, quote);
+
+  const [needPicked, setNeedPicked] = useState<string[] | null>(null);
+  const need = needPicked ?? linkedNeed;
+  const [businessType, setBusinessType] = useState<string | null>(null);
+  const [businessOther, setBusinessOther] = useState("");
   const [timeline, setTimeline] = useState<string | null>(null);
-  const [automationsWanted, setAutomationsWanted] = useState<string[]>([]);
-  const [showErrors, setShowErrors] = useState(false);
-  const wantsAutomations = service === "Automations" || service === "Both";
-  const wantsWebsite = service === "Website" || service === "Both";
+  const [name, setName] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  // Visitors who came through someone's ?ref= link find the code already filled in.
+  const [referral, setReferral] = useState(() => (typeof window === "undefined" ? "" : readVisitorCode() ?? ""));
+  // Spam trap: hidden from people, so only bots tick it.
+  const [botcheck, setBotcheck] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
 
-  // Progress: how many of the required details are filled in so far.
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // Referral: visitors who came through someone's ?ref= link find the code already filled in.
-  const referralRef = useRef<HTMLInputElement>(null);
+  // Move keyboard and screen-reader focus to each new question (not on first load).
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   useEffect(() => {
-    const code = readVisitorCode();
-    if (code && referralRef.current && !referralRef.current.value) referralRef.current.value = code;
-  }, []);
-
-  const [textFilled, setTextFilled] = useState(0);
-  const recount = () => {
-    if (!formRef.current) return;
-    const data = new FormData(formRef.current);
-    setTextFilled(REQUIRED_TEXT_FIELDS.filter((k) => String(data.get(k) ?? "").trim()).length);
+    if (moved.current) headingRef.current?.focus();
+  }, [step]);
+  const go = (to: number) => {
+    moved.current = true;
+    setErrors([]);
+    setStep(Math.max(0, Math.min(STEPS.length - 1, to)));
   };
-  const choicesMade = [service, hasWebsite, budget, timeline].filter(Boolean).length;
-  const totalRequired = REQUIRED_TEXT_FIELDS.length + 4;
-  const done = textFilled + choicesMade;
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const firstMissing = [
-      ["service", service],
-      ["hasWebsite", hasWebsite],
-      ["budget", budget],
-      ["timeline", timeline],
-    ].find(([, value]) => !value);
-    if (firstMissing) {
-      setShowErrors(true);
-      document.getElementById(`field-${firstMissing[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  // Arriving from the calculator or a "talk to me" link: on phones the form sits below the intro, so go straight to it.
+  useEffect(() => {
+    if (linkedNeed.length && window.matchMedia("(max-width: 767px)").matches) {
+      document.getElementById("enquiry")?.scrollIntoView({ block: "start" });
+    }
+  }, [linkedNeed.length]);
+
+  const businessAnswer = businessType === "Other" ? (businessOther.trim() ? `Other: ${businessOther.trim()}` : "Other") : businessType;
+
+  function detailsErrors() {
+    const e: string[] = [];
+    if (!name.trim()) e.push("name");
+    if (!businessName.trim()) e.push("businessName");
+    const p = phone.trim(), m = email.trim();
+    if (!p && !m) e.push("contact");
+    if (p && !looksLikePhone(p)) e.push("phone");
+    if (m && !looksLikeEmail(m)) e.push("email");
+    return e;
+  }
+
+  async function send() {
+    if (botcheck) {
+      // A bot filled the hidden box: look successful, send nothing.
+      setStatus("success");
       return;
     }
     setStatus("loading");
-    const data = new FormData(e.currentTarget);
-    const referralCode = normaliseCode(String(data.get("referralCode") ?? ""));
-    const referralTyped = String(data.get("referralCode") ?? "").trim();
+    const referralCode = normaliseCode(referral);
+    const referralTyped = referral.trim();
+    const payload: Record<string, unknown> = {
+      access_key: WEB3FORMS_KEY,
+      subject: `New enquiry from ${name.trim()}${referralTyped ? " (referred)" : ""} — Rolfe Brand Scaling`,
+      name: name.trim(),
+      "Business Name": businessName.trim(),
+      phone: phone.trim() || "Not provided",
+      "Needs": need.length ? need.join(" + ") : "Not specified",
+      "Business Type": businessAnswer ?? "Not specified",
+      "Wants To Start": timeline ?? "Not specified",
+      "Estimate": quote ? describe(quote).join("\n") : "None",
+      // An unrecognisable code is still passed on as typed, so a referral is never lost.
+      "Referral Code": referralCode ?? (referralTyped || "None"),
+      message: message.trim() || "(none)",
+    };
+    // Web3Forms uses `email` as the reply-to address, so it's only sent when given.
+    if (email.trim()) payload.email = email.trim();
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `New enquiry from ${data.get("name")}${referralTyped ? " (referred)" : ""} — Rolfe Brand Scaling`,
-          name: data.get("name"),
-          "Business Name": data.get("businessName"),
-          email: data.get("email"),
-          phone: data.get("phone") || "Not provided",
-          "Interested In": data.get("service") || "Not specified",
-          "Package": data.get("package") || "N/A",
-          "Automations Wanted": data.get("automationsWanted") || "N/A",
-          "Has Website": data.get("hasWebsite") || "Not specified",
-          "Website URL": data.get("websiteUrl") || "N/A",
-          "Budget": data.get("budget") || "Not specified",
-          "Timeline": data.get("timeline") || "Not specified",
-          "Source": data.get("source") || "Not specified",
-          // An unrecognisable code is still passed on as typed, so a referral is never lost.
-          "Referral Code": referralCode ?? (referralTyped || "None"),
-          message: data.get("message"),
-        }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       setStatus(json.success ? "success" : "error");
@@ -235,6 +234,30 @@ export default function ContactPage() {
       setStatus("error");
     }
   }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (step === 1 && !businessType) return setErrors(["businessType"]);
+    if (step === 3) {
+      const errs = detailsErrors();
+      if (errs.length) return setErrors(errs);
+    }
+    if (step < STEPS.length - 1) {
+      // Choice screens need an answer before Enter moves on.
+      if ((step === 0 && !need.length) || (step === 2 && !timeline)) return;
+      return go(step + 1);
+    }
+    send();
+  }
+
+  // Tapping an answer moves straight on. ("Other" waits for the business type to be typed.)
+  const pick = (setter: (v: string) => void, value: string, advance = true) => {
+    setter(value);
+    if (advance) go(step + 1);
+  };
+
+  const progress = (step + 1) / STEPS.length;
+  const answered = [need.length > 0, businessType, timeline][step];
 
   return (
     <main style={{ background: "#0a0a0a", position: "relative" }}>
@@ -314,144 +337,154 @@ export default function ContactPage() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <div className="px-6 sm:px-8 pt-7 sm:pt-8 pb-6">
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <h2 className="font-black text-white text-xl mb-1" style={{ fontFamily: "var(--font-geist-sans)", letterSpacing: "-0.03em" }}>Send a message</h2>
-                      <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>Takes less than 2 minutes. 24hr reply guaranteed.</p>
+              <motion.div key="form" id="enquiry" initial={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: "#111", border: "1px solid rgba(255,255,255,0.08)", scrollMarginTop: 84 }}>
+                <div className="px-6 sm:px-8 pt-6 sm:pt-7 pb-5">
+                  <div className="flex items-center justify-between gap-4 min-h-[36px]">
+                    {step > 0 ? (
+                      <button type="button" onClick={() => go(step - 1)} className="inline-flex items-center gap-2 -ml-2 px-2 py-1.5 text-[12px] font-black tracking-[0.12em] uppercase transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a84c]" style={{ color: "rgba(255,255,255,0.5)" }}>
+                        <span aria-hidden="true">←</span> Back
+                      </button>
+                    ) : (
+                      <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>Five quick questions. 24hr reply guaranteed.</p>
+                    )}
+                    <p className="text-[11px] font-bold tracking-wide whitespace-nowrap" style={{ color: "rgba(255,255,255,0.4)" }}>
+                      Step {step + 1} of {STEPS.length}
+                    </p>
+                  </div>
+                </div>
+                {/* Progress */}
+                <div className="h-[3px] w-full" style={{ background: "rgba(255,255,255,0.08)" }} role="progressbar" aria-label="Form progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+                  <div className="h-full origin-left transition-transform duration-500 ease-out" style={{ background: "#c9a84c", transform: `scaleX(${progress})` }} />
+                </div>
+
+                {quote && (
+                  <div className="mx-6 sm:mx-8 mt-6 px-4 py-3.5" style={{ background: "rgba(201,168,76,0.06)", borderLeft: "2px solid #c9a84c" }}>
+                    <div className="flex items-baseline justify-between gap-3 mb-1.5">
+                      <p className="text-[10px] font-black tracking-[0.25em] uppercase" style={{ color: "#c9a84c" }}>Your estimate</p>
+                      <Link href="/services#build" className="text-[11px] font-bold underline-offset-2 hover:underline" style={{ color: "rgba(255,255,255,0.5)" }}>Change</Link>
                     </div>
-                    <p className="text-[11px] font-bold tracking-wide whitespace-nowrap transition-colors duration-300" style={{ color: done === totalRequired ? "#c9a84c" : "rgba(255,255,255,0.35)" }} aria-live="polite">
-                      {done === totalRequired ? "Ready to send" : `${done} of ${totalRequired}`}
-                    </p>
+                    <ul className="space-y-0.5 text-[12.5px] leading-relaxed" style={{ color: "rgba(255,255,255,0.75)" }}>
+                      {describe(quote).map((l) => <li key={l}>{l}</li>)}
+                    </ul>
                   </div>
-                </div>
-                {/* Progress: fills as the required details are completed */}
-                <div className="h-px w-full" style={{ background: "rgba(255,255,255,0.08)" }}>
-                  <div className="h-px origin-left transition-transform duration-500 ease-out" style={{ background: "#c9a84c", transform: `scaleX(${done / totalRequired})` }} />
-                </div>
+                )}
 
-                <form ref={formRef} onSubmit={handleSubmit} onInput={recount} className="px-6 sm:px-8 py-7 space-y-6">
-                  <FormStep n="01" title="About you" />
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <InputField label="Your Name" name="name" placeholder="Joe Smith" required autoComplete="name" />
-                    <InputField label="Business Name" name="businessName" placeholder="Smith's Plumbing" required autoComplete="organization" />
-                  </div>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <InputField label="Email" name="email" type="email" placeholder="joe@example.com" required autoComplete="email" />
-                    <InputField label="Phone (optional)" name="phone" type="tel" placeholder="07700 000 000" autoComplete="tel" />
+                <form onSubmit={handleSubmit} noValidate className="px-6 sm:px-8 pt-7 pb-8">
+                  {/* Spam trap — invisible to people and skipped by keyboards and screen readers */}
+                  <div aria-hidden="true" className="absolute w-px h-px overflow-hidden" style={{ left: -9999 }}>
+                    <label>Leave this box empty<input type="checkbox" name="botcheck" tabIndex={-1} checked={botcheck} onChange={(e) => setBotcheck(e.target.checked)} /></label>
                   </div>
 
-                  <FormStep n="02" title="What you need" />
-                  <ToggleGroup label="What are you interested in?" name="service" required showError={showErrors} options={["Website", "Automations", "Both"]} value={service} onChange={setService} />
+                  <h2 ref={headingRef} tabIndex={-1} className="font-black text-white mb-6 outline-none" style={{ fontFamily: "var(--font-geist-sans)", fontSize: "clamp(22px,2.4vw,28px)", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+                    {STEPS[step]}
+                  </h2>
 
-                  <AnimatePresence>
-                    {wantsWebsite && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.16,1,0.3,1] }} className="overflow-hidden">
-                        <ToggleGroup
-                          label="Which package?"
-                          name="package"
-                          options={["Business System (from £2,500)", "Premium (£1,350)", "Medium (£750)", "Small (£300)", "Not sure yet"]}
-                          value={pkg}
-                          onChange={setPkg}
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* Each question swaps in at once with a short fade, so the heading and answers always match. */}
+                  <motion.div key={step} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease }}>
+                      {step === 0 && (
+                        <div className="flex flex-col gap-2.5">
+                          <p className="-mt-3 mb-2 text-[13px]" style={{ color: "rgba(255,255,255,0.45)" }}>Choose all that apply, e.g. a website and automations.</p>
+                          {NEEDS.map((o) => <Option key={o} multi label={o} selected={need.includes(o)} onPick={() => setNeedPicked(toggleNeed(need, o))} />)}
+                        </div>
+                      )}
 
-                  <AnimatePresence>
-                    {wantsAutomations && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.16,1,0.3,1] }} className="overflow-hidden">
-                        <MultiToggleGroup
-                          label="Which automation(s) are you after?"
-                          name="automationsWanted"
-                          options={["Automation Bundle", "Missed Call Text-Back", "Google Review Requests", "Lead Follow-Up", "Appointment Reminders", "Quote and Invoice Chaser (coming soon)", "AI Phone Receptionist (coming soon)", "Not sure yet"]}
-                          values={automationsWanted}
-                          onChange={setAutomationsWanted}
-                          exclusiveOption="Not sure yet"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      {step === 1 && (
+                        <div>
+                          <div className="grid sm:grid-cols-2 gap-2.5">
+                            {BUSINESS_TYPES.map((o) => <Option key={o} label={o} selected={businessType === o} onPick={() => pick(setBusinessType, o, o !== "Other")} />)}
+                          </div>
+                          {businessType === "Other" && (
+                            <div className="mt-5">
+                              <Field label="What kind of business?" name="businessOther" value={businessOther} onChange={setBusinessOther} placeholder="e.g. Landscaping" />
+                            </div>
+                          )}
+                          {errors.includes("businessType") && <p className="mt-3 text-sm" style={{ color: "#ef4444" }} role="alert">Please choose one.</p>}
+                        </div>
+                      )}
 
-                  <ToggleGroup label="Do you have a website?" name="hasWebsite" required showError={showErrors} options={["Yes", "No"]} value={hasWebsite} onChange={setHasWebsite} />
+                      {step === 2 && (
+                        <div className="flex flex-col gap-2.5">
+                          {TIMELINES.map((o) => <Option key={o} label={o} selected={timeline === o} onPick={() => pick(setTimeline, o)} />)}
+                        </div>
+                      )}
 
-                  <AnimatePresence>
-                    {hasWebsite === "Yes" && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.16,1,0.3,1] }} className="overflow-hidden">
-                        <InputField label="Your website URL" name="websiteUrl" type="url" placeholder="https://yoursite.co.uk" autoComplete="url" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      {step === 3 && (
+                        <div className="space-y-4">
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <Field label="Your name" name="name" value={name} onChange={setName} placeholder="Joe Smith" autoComplete="name" required invalid={errors.includes("name")} />
+                            <Field label="Business name" name="businessName" value={businessName} onChange={setBusinessName} placeholder="Smith's Plumbing" autoComplete="organization" required invalid={errors.includes("businessName")} />
+                          </div>
+                          <p className="text-[12.5px] pt-1" style={{ color: errors.includes("contact") ? "#ef4444" : "rgba(255,255,255,0.45)" }}>
+                            How should I get back to you? Give a phone number, an email, or both.
+                          </p>
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <Field label="Phone" name="phone" type="tel" inputMode="tel" value={phone} onChange={setPhone} placeholder="07700 000 000" autoComplete="tel" invalid={errors.includes("phone") || errors.includes("contact")} />
+                            <Field label="Email" name="email" type="email" inputMode="email" value={email} onChange={setEmail} placeholder="joe@example.com" autoComplete="email" invalid={errors.includes("email") || errors.includes("contact")} />
+                          </div>
+                          {errors.length > 0 && (
+                            <p className="text-sm" style={{ color: "#ef4444" }} role="alert">
+                              {errors.includes("name") || errors.includes("businessName") ? "Please add your name and business name. " : ""}
+                              {errors.includes("contact") ? "Please add a phone number or an email. " : ""}
+                              {errors.includes("phone") ? "That phone number looks too short. " : ""}
+                              {errors.includes("email") ? "That email doesn't look right. " : ""}
+                            </p>
+                          )}
+                        </div>
+                      )}
 
-                  <FormStep n="03" title="Your project" />
-                  <ToggleGroup label="Budget" name="budget" required showError={showErrors} options={["Under £750", "£750–£1,350", "£1,350–£2,500", "£2,500+"]} value={budget} onChange={setBudget} />
-                  <ToggleGroup label="When do you want to get started?" name="timeline" required showError={showErrors} options={["ASAP", "Next month", "Just exploring"]} value={timeline} onChange={setTimeline} />
-                  <ToggleGroup label="How did you hear about me?" name="source" options={["Google", "Instagram", "Word of mouth", "Other"]} value={source} onChange={setSource} />
+                      {step === 4 && (
+                        <div className="space-y-5">
+                          <div>
+                            <label htmlFor="f-message" className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>
+                              Anything you&apos;d like me to know? (optional)
+                            </label>
+                            <textarea id="f-message" name="message" value={message} onChange={(e) => setMessage(e.target.value)} rows={4} placeholder="What does your business do? What would you like help with?" className={`${fieldClass} resize-none`} />
+                          </div>
+                          <div>
+                            <label htmlFor="f-referral" className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>
+                              Referral code (optional)
+                            </label>
+                            <input id="f-referral" name="referralCode" type="text" value={referral} onChange={(e) => setReferral(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="If someone referred you" className={fieldClass} />
+                          </div>
+                          {status === "error" && (
+                            <p className="text-sm" style={{ color: "#ef4444" }} role="alert">
+                              Something went wrong. Try again or{" "}
+                              <a href="https://wa.me/447857859135" target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-2">WhatsApp me directly</a>.
+                            </p>
+                          )}
+                        </div>
+                      )}
+                  </motion.div>
 
-                  <div>
-                    <label htmlFor="referralCode" className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      Referral code (optional)
-                    </label>
-                    <input
-                      ref={referralRef}
-                      id="referralCode"
-                      name="referralCode"
-                      type="text"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      placeholder="If someone referred you"
-                      className={fieldClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-black tracking-[0.15em] uppercase mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      Tell me about your business <span style={{ color: "#c9a84c" }}>*</span>
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={4}
-                      placeholder="What does your business do? What would you like the site to help with?"
-                      className={`${fieldClass} resize-none`}
-                    />
-                  </div>
-
-                  {status === "error" && (
-                    <p className="text-sm" style={{ color: "#ef4444" }}>
-                      Something went wrong. Try again or{" "}
-                      <a href="https://wa.me/447857859135" target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-2">
-                        WhatsApp me directly
-                      </a>.
-                    </p>
+                  {/* Next / Send. Choice screens show Next once answered, e.g. after going back. */}
+                  {(step >= 3 || (step === 1 && businessType === "Other") || answered) && (
+                    <button type="submit" disabled={status === "loading"} className="group mt-7 w-full py-4 text-sm font-black tracking-wide transition-[filter,opacity] duration-200 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
+                      {status === "loading" ? (
+                        <span className="flex items-center justify-center gap-2">
+                          <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                          </svg>
+                          Sending…
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center gap-2">
+                          {step === STEPS.length - 1 ? "Send Message" : "Next"}
+                          <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                        </span>
+                      )}
+                    </button>
                   )}
 
-                  <button type="submit" disabled={status === "loading"} className="group w-full py-4 text-sm font-black tracking-wide transition-[filter,opacity] duration-200 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
-                    {status === "loading" ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                        </svg>
-                        Sending…
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center justify-center gap-2">
-                        Send Message
-                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-                      </span>
-                    )}
-                  </button>
-
-                  <div className="text-center space-y-1 pb-1">
-                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>No spam. No commitment. Just a friendly chat about your business.</p>
-                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>
-                      By sending this, you agree to be contacted about your enquiry. See our{" "}
-                      <Link href="/privacy" className="underline underline-offset-2 hover:opacity-80" style={{ color: "rgba(255,255,255,0.35)" }}>Privacy Policy</Link>.
-                    </p>
-                  </div>
+                  {step === STEPS.length - 1 && (
+                    <div className="text-center space-y-1 pt-5">
+                      <p className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>No spam. No commitment. Just a friendly chat about your business.</p>
+                      <p className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+                        By sending this, you agree to be contacted about your enquiry. See our{" "}
+                        <Link href="/privacy" className="underline underline-offset-2 hover:opacity-80" style={{ color: "rgba(255,255,255,0.4)" }}>Privacy Policy</Link>.
+                      </p>
+                    </div>
+                  )}
                 </form>
               </motion.div>
             )}

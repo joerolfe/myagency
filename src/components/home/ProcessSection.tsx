@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { PACKAGES, gbp } from "@/lib/pricing";
 import {
   motion,
   AnimatePresence,
@@ -28,7 +29,7 @@ const steps = [
     tag: "Free",
     img: "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=600&q=80",
     category: "Research & Planning",
-    longDesc: "Before I write a single line of code, I spend time getting to know your business, your competitors, and your customers. This means I'm building something that actually works for your market — not a generic template with your logo on it.",
+    longDesc: "Before I write a single line of code, I spend time getting to know your business, your competitors, and your customers. This means I'm building something that actually works for your market.",
     details: [
       { title: "Competitor analysis", body: "I look at what other businesses in your area are doing online — what's working, what's missing, and where the gap is for you." },
       { title: "Customer research", body: "I identify what your customers are searching for and what language they use, so your site speaks directly to them." },
@@ -47,7 +48,7 @@ const steps = [
     details: [
       { title: "Fully working site", body: "The demo is a real website — not a PDF or a Figma file. You can see it on your phone and your laptop." },
       { title: "Custom to your business", body: "Your branding, your services, your photos. Nothing generic." },
-      { title: "Built in under 48 hours", body: "Most demos are ready within two days of our first conversation." },
+      { title: "Website demos in 48 hours", body: "Most website demos are ready within two days of our first conversation." },
       { title: "Zero commitment", body: "If it's not right for you, say so. No invoice, no follow-up sales calls." },
     ],
   },
@@ -78,22 +79,22 @@ const steps = [
       { title: "Hosting & domain setup", body: "I handle everything — domain registration, hosting, SSL certificate, email setup. You just sign off." },
       { title: "Mobile-first build", body: "Every site is built to look and work perfectly on phones, tablets and desktops." },
       { title: "Fast load times", body: "Sites are optimised for speed — because slow websites lose customers before they've even read a word." },
-      { title: "Live in 1–2 weeks", body: "From approval to live site, most projects complete in under two weeks." },
+      { title: "Go-live date agreed", body: "We agree a go-live date before we start, so you know when to expect it." },
     ],
   },
   {
     n: "05",
     title: "Ongoing Support",
     description: "Hosting and small changes on a rolling monthly plan. You focus on the business, I handle the tech.",
-    tag: "From £29/month",
+    tag: `From ${gbp(PACKAGES.small.monthly)}/month`,
     img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80",
     category: "Maintenance & Growth",
     longDesc: "Your website isn't a one-off job — it needs to stay online and up to date. Every package comes with a monthly plan that covers hosting, and from Medium up, small changes too.",
     details: [
       { title: "Hosting on every plan", body: "Your site stays online without you having to think about it." },
       { title: "Small changes", body: "Medium and Premium include small monthly changes. Business System includes up to 2 hours of small changes a month." },
-      { title: "Support on Business System", body: "Business System plans also cover support, fixes and security updates." },
-      { title: "30 days' notice", body: "Monthly plans are rolling, with no long contract. If you ever want to take over managing the site yourself, I'll hand everything over." },
+      { title: "Support on Premium and Business System", body: "Premium and Business System plans also cover support, fixes and security updates." },
+      { title: "30 days' notice", body: "Monthly plans are rolling, with no long contract. You own your website, content and data. On Premium and Business System, the admin or business system software is ours and licensed to you while your monthly plan is paid." },
     ],
   },
 ];

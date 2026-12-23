@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PACKAGES } from "@/lib/pricing";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const stats = [
-  { prefix: "£", value: 300, suffix: "", label: "Websites from" },
-  { value: 48, suffix: "hr", label: "Demo turnaround" },
+// A stat with `text` shows that word as it is; the rest count up on desktop.
+const stats: { prefix?: string; value: number; suffix: string; label: string; text?: string }[] = [
+  { prefix: "£", value: PACKAGES.small.upfront, suffix: "", label: "Websites from" },
+  { value: 48, suffix: "hr", label: "Website demo turnaround" },
   { value: 100, suffix: "%", label: "Free demo, no commitment" },
-  { value: 2, suffix: "wk", label: "Typical time to go live" },
+  { value: 0, suffix: "", text: "Agreed", label: "Go-live date, before we start" },
 ];
 
 export default function StatsSection() {
@@ -25,13 +27,13 @@ export default function StatsSection() {
 
     stats.forEach((stat, i) => {
       const el = numbersRef.current[i];
-      if (el) el.textContent = `${stat.prefix ?? ""}0${stat.suffix}`;
+      if (el && !stat.text) el.textContent = `${stat.prefix ?? ""}0${stat.suffix}`;
     });
 
     const ctx = gsap.context(() => {
       stats.forEach((stat, i) => {
         const el = numbersRef.current[i];
-        if (!el) return;
+        if (!el || stat.text) return;
 
         const obj = { val: 0 };
         gsap.to(obj, {
@@ -84,7 +86,7 @@ export default function StatsSection() {
               }}
             >
               <span ref={(el) => { numbersRef.current[i] = el; }}>
-                {stat.prefix ?? ""}{stat.value}{stat.suffix}
+                {stat.text ?? `${stat.prefix ?? ""}${stat.value.toLocaleString("en-GB")}${stat.suffix}`}
               </span>
             </div>
             <p className="text-[11px] font-semibold tracking-[0.2em] uppercase" style={{ color: "#a0a0a0" }}>

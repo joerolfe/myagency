@@ -13,6 +13,8 @@ import Link from "next/link";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import useIsMobile from "@/lib/useIsMobile";
+import { PACKAGES, PAYMENT_TERMS, gbp, monthlyLabel } from "@/lib/pricing";
+import PackageBuilder from "@/components/PackageBuilder";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 // The page-transition curtain takes about this long to lift, so the hero waits for it.
@@ -45,7 +47,7 @@ const included = [
   { label: "Contact form", sub: "Customers can reach you 24/7." },
   { label: "SSL certificate", sub: "The padlock — trusted by Google and customers." },
   { label: "Hosting setup", sub: "Everything configured and ready to go live." },
-  { label: "You own the site", sub: "Paid in full? It's 100% yours. No lock-in." },
+  { label: "You own your site and data", sub: "Your website, content and data are yours. Premium and Business System software is licensed to you while your monthly plan is paid." },
   { label: "Rolling monthly plan", sub: "No long contract. 30 days' notice to cancel." },
 ];
 
@@ -67,7 +69,7 @@ type Pkg = {
 // Shown in this order. Features are only what each package actually includes.
 const packages: Pkg[] = [
   {
-    num: "01", name: "Business System", price: "£2,500", from: true, monthly: "+ £250/month",
+    num: "01", name: PACKAGES.businessSystem.name, price: gbp(PACKAGES.businessSystem.upfront), from: true, monthly: monthlyLabel("businessSystem"),
     quote: "Your office, your team and your suppliers in one place.",
     forWho: "For firms with staff and bigger contracts.",
     inherits: "Everything in Premium, plus:",
@@ -84,11 +86,11 @@ const packages: Pkg[] = [
       "Built around how the business works. Features and a fixed price are agreed in writing before work starts.",
       "Monthly fee: hosting, support, fixes, security updates and up to 2 hours of small changes.",
     ],
-    payment: "40% up front, 30% at working demo, 30% before going live",
+    payment: PAYMENT_TERMS.businessSystem,
     note: "Need something that isn't listed? We'll give you a fixed price for it before we build it.",
   },
   {
-    num: "02", name: "Premium", price: "£1,350", monthly: "+ £129/month",
+    num: "02", name: PACKAGES.premium.name, price: gbp(PACKAGES.premium.upfront), monthly: monthlyLabel("premium"),
     quote: "Never lose an enquiry or forget a job.",
     forWho: "For sole traders, or an owner plus one.",
     inherits: "Everything in Medium, plus an admin system:",
@@ -99,10 +101,11 @@ const packages: Pkg[] = [
       { text: "2-step verification and backups" },
       { text: "AI booking chatbot", soon: true },
     ],
-    payment: "50% up front, 50% before going live",
+    extra: ["Monthly fee: hosting, support, fixes and security updates."],
+    payment: PAYMENT_TERMS.mediumPremium,
   },
   {
-    num: "03", name: "Medium", price: "£750", monthly: "+ £49/month",
+    num: "03", name: PACKAGES.medium.name, price: gbp(PACKAGES.medium.upfront), monthly: monthlyLabel("medium"),
     features: [
       { text: "Up to 6 pages" },
       { text: "Gallery" },
@@ -112,17 +115,17 @@ const packages: Pkg[] = [
       { text: "Hosting" },
       { text: "Small monthly changes" },
     ],
-    payment: "50% up front, 50% before going live",
+    payment: PAYMENT_TERMS.mediumPremium,
   },
   {
-    num: "04", name: "Small", price: "£300", monthly: "+ £29/month",
+    num: "04", name: PACKAGES.small.name, price: gbp(PACKAGES.small.upfront), monthly: monthlyLabel("small"),
     features: [
       { text: "One page" },
       { text: "Contact form" },
       { text: "Hosting" },
       { text: "One round of changes" },
     ],
-    payment: "Paid in full up front",
+    payment: PAYMENT_TERMS.small,
   },
 ];
 
@@ -133,8 +136,8 @@ const comparison: { group: string; rows: { label: string; cells: [Cell, Cell, Ce
   {
     group: "Price",
     rows: [
-      { label: "Upfront", cells: ["From £2,500", "£1,350", "£750", "£300"] },
-      { label: "Monthly", cells: ["£250", "£129", "£49", "£29"] },
+      { label: "Upfront", cells: [`From ${gbp(PACKAGES.businessSystem.upfront)}`, gbp(PACKAGES.premium.upfront), gbp(PACKAGES.medium.upfront), gbp(PACKAGES.small.upfront)] },
+      { label: "Monthly", cells: [gbp(PACKAGES.businessSystem.monthly), gbp(PACKAGES.premium.monthly), gbp(PACKAGES.medium.monthly), gbp(PACKAGES.small.monthly)] },
     ],
   },
   {
@@ -170,25 +173,25 @@ const comparison: { group: string; rows: { label: string; cells: [Cell, Cell, Ce
       { label: "Material orders", cells: [true, false, false, false] },
       { label: "Document library with expiry alerts", cells: [true, false, false, false] },
       { label: "Reports", cells: [true, false, false, false] },
-      { label: "Support, fixes and security updates", cells: [true, false, false, false] },
+      { label: "Support, fixes and security updates", cells: [true, true, false, false] },
     ],
   },
 ];
 
 const paymentTerms = [
-  { name: "Small", terms: "Paid in full up front" },
-  { name: "Medium and Premium", terms: "50% up front, 50% before going live" },
-  { name: "Business System", terms: "40% up front, 30% at working demo, 30% before going live" },
-  { name: "Monthly plans", terms: "Rolling, 30 days' notice" },
+  { name: "Small", terms: PAYMENT_TERMS.small },
+  { name: "Medium and Premium", terms: PAYMENT_TERMS.mediumPremium },
+  { name: "Business System", terms: PAYMENT_TERMS.businessSystem },
+  { name: "Monthly plans", terms: PAYMENT_TERMS.monthly },
 ];
 
 const faqs = [
   { q: "Do I pay anything before I see a demo?", a: "No. I build a free demo first. If you go ahead, you pay in stages for your package: Small is paid in full up front, Medium and Premium are 50% up front and 50% before going live, and Business System is 40% up front, 30% at a working demo and 30% before going live." },
   { q: "Can I upgrade my package later?", a: "Yes. You can start on a smaller package and move up at any point. I'll only charge the difference." },
-  { q: "What does the monthly fee cover?", a: "Every plan covers hosting. Medium and Premium also include small monthly changes. On Business System it covers hosting, support, fixes, security updates and up to 2 hours of small changes a month." },
+  { q: "What does the monthly fee cover?", a: "Every plan covers hosting. Medium and Premium also include small monthly changes, and Premium adds support, fixes and security updates. On Business System it covers hosting, support, fixes, security updates and up to 2 hours of small changes a month." },
   { q: "Can I cancel the monthly plan?", a: "Yes. Monthly plans are rolling, so you just give 30 days' notice." },
-  { q: "How long does it take to go live?", a: "Most sites are live within 1–2 weeks of you approving the demo. A Business System depends on what's being built." },
-  { q: "Do I own the website?", a: "Yes — once paid in full, the site is entirely yours. No lock-in." },
+  { q: "How long does it take to go live?", a: "We agree a go-live date before we start, so you know when to expect it. A Business System depends on what's being built." },
+  { q: "Do I own the website?", a: "You own your website, content and data. On Premium and Business System, we own the underlying admin or business system software and license it to you while your monthly plan is paid." },
   { q: "What if I need something that isn't listed?", a: "We'll give you a fixed price for it before we build it." },
 ];
 
@@ -227,7 +230,7 @@ const INCLUDED_ICONS: React.ReactNode[] = [
   <g key="i5"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3" /><path d="M12 14.5v2" /></g>,
   // Hosting setup — server
   <g key="i6"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5" /><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5" /><path d="M7 7.25h.01M7 16.75h.01" /></g>,
-  // You own the site — key
+  // You own your site and data — key
   <g key="i7"><circle cx="8" cy="15.5" r="4" /><path d="M11 12.5l8.5-8.5M16 7.5l2.5 2.5M13.5 10l2 2" /></g>,
   // Rolling monthly plan — calendar
   <g key="i8"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /></g>,
@@ -474,7 +477,7 @@ export default function ServicesPage() {
               ))}
             </h1>
             <motion.p data-still variants={fadeUp} className="text-base md:text-lg leading-relaxed max-w-xl mx-auto mb-9" style={{ color: "rgba(255,255,255,0.5)" }}>
-              No templates. No hidden fees. No tech headaches. You see a free demo first — then decide.
+              No hidden fees. No tech headaches. You see a free demo first — then decide.
             </motion.p>
             <motion.div data-still variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
               <Link href="/contact" className="group inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-black transition-[filter] duration-300 hover:brightness-110" style={{ background: "#c9a84c", color: "#0a0a0a" }}>
@@ -484,7 +487,7 @@ export default function ServicesPage() {
               <a href="#packages" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Packages</a>
             </motion.div>
             <motion.div data-still variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3">
-              {["Free demo first", "Fixed prices", "~2 week turnaround", "You own the site"].map((t) => (
+              {["Free demo first", "Fixed prices", "Go-live date agreed before we start", "You own your site and data"].map((t) => (
                 <span key={t} className="flex items-center gap-2 px-4 py-1.5 text-sm font-medium" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>
                   <span style={{ color: "#c9a84c" }}>✓</span> {t}
                 </span>
@@ -543,6 +546,14 @@ export default function ServicesPage() {
             Not sure which package is right for you?{" "}
             <Link href="/contact" className="font-bold hover:opacity-80 transition-opacity" style={{ color: "#c9a84c" }}>Just ask — I&apos;ll recommend the best fit.</Link>
           </motion.p>
+        </div>
+      </section>
+
+      {/* Build your package */}
+      <section id="build" className="py-24 md:py-32 px-4 md:px-6" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", scrollMarginTop: 40 }}>
+        <div className="max-w-6xl mx-auto">
+          <SectionHeading eyebrow="Calculator" title="Build your package" sub="Start with Small, add what you need, and see an estimate as you go." />
+          <PackageBuilder />
         </div>
       </section>
 

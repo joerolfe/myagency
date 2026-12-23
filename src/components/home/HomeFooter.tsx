@@ -301,7 +301,7 @@ export default function HomeFooter() {
               Ready to grow<br /><span style={{ color: "#c9a84c" }}>your business?</span>
             </h2>
             <p className="mt-4 text-[14px] leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>
-              Free demo first. Fixed prices. You own the site.
+              Free demo first. Fixed prices. You own your site and data.
             </p>
             <a
               href="/contact"
@@ -392,7 +392,7 @@ export default function HomeFooter() {
                 Book a Free Call
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </a>
-              <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.2)" }}>Free demo · Fixed prices · You own the site</p>
+              <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.2)" }}>Free demo · Fixed prices · You own your site and data</p>
             </div>
             <div className="flex flex-col items-end gap-1.5 pr-12">
               <p className="text-[9px] font-bold tracking-[0.35em] uppercase mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>Follow On</p>

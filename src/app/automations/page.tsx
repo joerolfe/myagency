@@ -16,6 +16,7 @@ import Link from "next/link";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import useIsMobile from "@/lib/useIsMobile";
+import { AUTOMATIONS, BUNDLE, BUNDLE_SAVINGS, COMING_SOON_AUTOMATIONS, type Automation } from "@/lib/pricing";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 // The page-transition curtain takes about this long to lift, so the hero waits for it.
@@ -61,21 +62,9 @@ const h2Style: React.CSSProperties = {
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
-type Automation = { title: string; setup: number; monthly: number; description: string; soon?: boolean };
-
-// The four live automations: these make up the Automation Bundle and each has a demo conversation.
-const automations: Automation[] = [
-  { title: "Missed Call Text-Back", setup: 125, monthly: 30, description: "Miss a call on a job? They get a text straight away, so they don't ring the next trade on Google." },
-  { title: "Google Review Requests", setup: 125, monthly: 25, description: "Customers get a friendly text after each job asking for a Google review, with the link ready to tap." },
-  { title: "Lead Follow-Up", setup: 150, monthly: 35, description: "Enquiries that haven't booked get automatic follow-up texts, so no lead goes cold." },
-  { title: "Appointment Reminders", setup: 125, monthly: 25, description: "Customers get a reminder text the day before, so fewer no-shows and wasted trips." },
-];
-
-// On the way: listed in the price table only.
-const comingSoon: Automation[] = [
-  { title: "Quote and Invoice Chaser", setup: 250, monthly: 39, description: "Follows up on quotes that haven't been answered and invoices that haven't been paid.", soon: true },
-  { title: "AI Phone Receptionist", setup: 400, monthly: 99, description: "Answers your phone when you can't.", soon: true },
-];
+// Prices and descriptions live in the shared pricing file.
+const automations: Automation[] = AUTOMATIONS;
+const comingSoon: Automation[] = COMING_SOON_AUTOMATIONS;
 const priceList = [...automations, ...comingSoon];
 
 // Example conversations shown on the phone demo — one per automation, same order as above.
@@ -108,10 +97,10 @@ const threads: Bubble[][] = [
 
 // The Automation Bundle: the four live automations together.
 const bundleAutomations = automations;
-const bundleSetup = 350;
-const bundleMonthly = 75;
-const bundleSetupSavings = bundleAutomations.reduce((sum, a) => sum + a.setup, 0) - bundleSetup;
-const bundleMonthlySavings = bundleAutomations.reduce((sum, a) => sum + a.monthly, 0) - bundleMonthly;
+const bundleSetup = BUNDLE.setup;
+const bundleMonthly = BUNDLE.monthly;
+const bundleSetupSavings = BUNDLE_SAVINGS.setup;
+const bundleMonthlySavings = BUNDLE_SAVINGS.monthly;
 
 const steps = [
   { n: "1", title: "You tell me what you need", body: "We have a quick call or WhatsApp chat. I find out how your business works and which automations will make the biggest difference." },
@@ -123,7 +112,7 @@ const steps = [
 const faqs = [
   { q: "What exactly is an automation?", a: "It's a system I set up that does a repetitive task for you automatically — like sending a text when someone calls, or asking for a review after a job. You don't touch it, it just runs." },
   { q: "Do I need any technical knowledge?", a: "None at all. I build it, test it, and manage it. You just see the results." },
-  { q: "How long does setup take?", a: "Most automations are live within 48 hours of us agreeing to go ahead." },
+  { q: "How long does setup take?", a: "We agree a go-live date before we start, so you know when your automations will be running." },
   { q: "What if something stops working?", a: "That's what the monthly fee covers. I monitor everything and fix any issues — you don't need to do anything." },
   { q: "Can I get automations without a website?", a: "Yes — automations work alongside your existing website or Google listing. You don't need a new website to get started." },
   { q: "Can I cancel?", a: "Yes. Monthly plans are rolling. Cancel with 30 days' notice." },
@@ -376,7 +365,7 @@ export default function AutomationsPage() {
               <a href="#automation-pricing" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold transition-colors duration-200 hover:border-white/30 hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.7)" }}>See Pricing</a>
             </motion.div>
             <motion.div data-still variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-              {[{ value: "30 days", label: "Notice, no contract" }, { value: "48hr", label: "Setup" }, { value: "Pays", label: "for itself" }, { value: "Zero", label: "effort from you" }].map((s) => (
+              {[{ value: "30 days", label: "Notice, no contract" }, { value: "Agreed", label: "Go-live date, before we start" }, { value: "Pays", label: "for itself" }, { value: "Zero", label: "effort from you" }].map((s) => (
                 <div key={s.label} className="py-4 px-3 text-center" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
                   <div className="font-black text-xl mb-0.5" style={{ color: "#c9a84c", fontFamily: "var(--font-geist-sans)" }}>{s.value}</div>
                   <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{s.label}</div>
@@ -415,7 +404,7 @@ export default function AutomationsPage() {
         <div className="max-w-3xl mx-auto">
           <motion.div data-still className="text-center mb-14 md:mb-20" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
             <motion.p data-still variants={blurUp} className="text-[10px] font-black tracking-[0.4em] uppercase mb-4" style={{ color: "#c9a84c" }}>Process</motion.p>
-            <motion.h2 data-still variants={blurUp} className="font-black text-white" style={h2Style}>Up and running in 48 hours</motion.h2>
+            <motion.h2 data-still variants={blurUp} className="font-black text-white" style={h2Style}>Go-live date agreed before we start</motion.h2>
           </motion.div>
           <div ref={processRef} className="relative">
             {/* Track + scroll-drawn gold line behind the step numbers */}

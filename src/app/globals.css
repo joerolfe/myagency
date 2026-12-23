@@ -194,3 +194,12 @@ body {
 /* ── Work carousel: a card wrapping round fades in where it lands ─────── */
 @keyframes workFadeA { from { opacity: 0; } to { opacity: 0.5; } }
 @keyframes workFadeB { from { opacity: 0; } to { opacity: 0.5; } }
+
+/* While the calculator's estimate bar is pinned to the bottom of a phone screen,
+   the floating WhatsApp button steps aside so it doesn't cover the bar. */
+@media (max-width: 1023px) {
+  html[data-estimate-bar] .whatsapp-fab {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

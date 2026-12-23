@@ -15,7 +15,7 @@ const sections = [
   },
   {
     title: "What data we collect",
-    body: "When you submit the contact form on this website, we collect the following information: your name, business name, email address, phone number (optional), the content of your message, and a referral code if you were referred by someone. If you join our referral scheme, we collect your name, email address and phone number (optional) so we can link referrals to you and pay your commission. We do not collect any other personal data through this website.",
+    body: "When you submit the contact form on this website, we collect the following information: what you need (for example a website or automations), your type of business, when you want to start, your name, your business name, your phone number and/or email address (at least one), your message if you add one, and a referral code if you were referred by someone. If you use the “Build your package” calculator and then get in touch, we also receive the options you chose and the estimate it showed. If you join our referral scheme, we collect your name, email address and phone number (optional) so we can link referrals to you and pay your commission. We do not collect any other personal data through this website.",
   },
   {
     title: "How we use your data",
@@ -39,7 +39,7 @@ const sections = [
   },
   {
     title: "Changes to this policy",
-    body: "We may update this privacy policy from time to time. Any changes will be posted on this page with an updated date. This policy was last updated in April 2026.",
+    body: "We may update this privacy policy from time to time. Any changes will be posted on this page with an updated date. This policy was last updated in December 2026.",
   },
 ];
 
@@ -59,7 +59,7 @@ export default function Privacy() {
           Privacy Policy
         </h1>
         <p className="text-sm mb-16" style={{ color: "rgba(255,255,255,0.3)" }}>
-          Last updated: April 2026
+          Last updated: December 2026
         </p>
 
         <div className="space-y-0">

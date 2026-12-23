@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AUTOMATION_FROM, PACKAGES, gbp } from "@/lib/pricing";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -73,9 +74,9 @@ const menuLinks = [
 ];
 
 const servicePanels = [
-  { number: "01", title: "Website\nDesign", desc: "Custom-built sites that convert visitors into customers.", price: "From £300", href: "/services" },
-  { number: "02", title: "AI\nAutomations", desc: "Smart systems that handle follow-ups and reviews automatically.", price: "From £125 + £25/mo", href: "/automations" },
-  { number: "03", title: "Business\nSystem", desc: "Your office, your team and your suppliers in one place.", price: "From £2,500", href: "/services" },
+  { number: "01", title: "Website\nDesign", desc: "Custom-built sites that convert visitors into customers.", price: `From ${gbp(PACKAGES.small.upfront)}`, href: "/services" },
+  { number: "02", title: "AI\nAutomations", desc: "Smart systems that handle follow-ups and reviews automatically.", price: `From ${gbp(AUTOMATION_FROM.setup)} + ${gbp(AUTOMATION_FROM.monthly)}/mo`, href: "/automations" },
+  { number: "03", title: "Business\nSystem", desc: "Your office, your team and your suppliers in one place.", price: `From ${gbp(PACKAGES.businessSystem.upfront)}`, href: "/services" },
   { number: "04", title: "Free\nDemo", desc: "See a demo of your new website before you decide.", price: "Free, no obligation", href: "/contact" },
 ];
 
